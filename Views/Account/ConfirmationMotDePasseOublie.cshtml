@@ -1,0 +1,15 @@
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Vérifiez votre boîte e-mail";
+}
+
+<div class="portal-geo-lattice min-vh-100 d-flex align-items-center justify-content-center p-3 p-sm-4">
+    <section class="portal-card p-4 p-sm-5 w-100 text-center" style="max-width: 470px;">
+        <div class="rounded-circle bg-primary-subtle text-primary d-inline-flex align-items-center justify-content-center mb-4" style="width: 64px; height: 64px;">
+            <i class="bi bi-envelope-check fs-3" aria-hidden="true"></i>
+        </div>
+        <h1 class="h3 fw-bold mb-2">Vérifiez votre boîte e-mail</h1>
+        <p class="text-secondary mb-4">Si un compte confirmé correspond à l’adresse saisie, un lien de réinitialisation a été envoyé. Pensez aussi à vérifier vos courriers indésirables.</p>
+        <a asp-action="Login" class="btn btn-primary portal-btn-primary w-100">Retour à la connexion</a>
+    </section>
+</div>

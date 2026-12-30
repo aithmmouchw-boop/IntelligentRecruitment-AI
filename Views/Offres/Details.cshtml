@@ -1,0 +1,46 @@
+@model OffreListItemViewModel
+@{
+    ViewData["Title"] = Model.Titre;
+}
+
+<div class="portal-card p-4 p-sm-5">
+    <p class="font-mono-label text-primary mb-2">@Model.Departement · @Model.TypeContrat</p>
+    <h1 class="h2 fw-bold mb-3">@Model.Titre</h1>
+
+    <div class="small text-secondary mb-4 pb-3 border-bottom">
+        <i class="bi bi-geo-alt me-1"></i>@Model.Lieu
+        <span class="mx-2">·</span>
+        @Model.NombrePostes poste(s)
+        <span class="mx-2">·</span>
+        Date limite : @Model.DateLimite.ToString("dd/MM/yyyy")
+        <span class="mx-2">·</span>
+        Publiée par : @Model.RecruteurNomComplet
+    </div>
+
+    <h2 class="h6 fw-bold">Description de la mission</h2>
+    <p class="text-secondary mb-4">@Model.Description</p>
+
+    <h2 class="h6 fw-bold">Profil recherché</h2>
+    <p class="text-secondary mb-4">@Model.Prerequis</p>
+
+    @if (Model.Competences.Count > 0)
+    {
+        <h2 class="h6 fw-bold">Compétences</h2>
+        <div class="d-flex flex-wrap gap-2 mb-4">
+            @foreach (var competence in Model.Competences)
+            {
+                <span class="badge rounded-pill text-bg-light border">@competence</span>
+            }
+        </div>
+    }
+
+    <div class="d-flex gap-2">
+        <a asp-action="Index" class="btn btn-outline-secondary rounded-3 px-4">Retour aux offres</a>
+        @if (User.IsInRole(Roles.Candidat) && Model.AccepteCandidatures)
+        {
+            <a asp-controller="Candidatures" asp-action="Postuler" asp-route-offreId="@Model.Id" class="btn btn-primary portal-btn-primary px-4 d-flex align-items-center">
+                Postuler à cette offre
+            </a>
+        }
+    </div>
+</div>

@@ -1,0 +1,41 @@
+﻿@model ApplicationUser
+@{
+    ViewData["Title"] = "Mon profil & RGPD";
+}
+
+<div class="portal-card p-4 p-sm-5 mx-auto" style="max-width: 640px;">
+    <p class="font-mono-label text-primary mb-1">CONFIDENTIALITÉ &amp; RGPD</p>
+    <h1 class="h3 fw-bold mb-4">Mon profil personnel</h1>
+
+    <div class="row g-3 mb-4 small">
+        <div class="col-sm-6">
+            <div class="text-secondary">Nom complet</div>
+            <div class="fw-semibold">@Model.Prenom @Model.Nom</div>
+        </div>
+        <div class="col-sm-6">
+            <div class="text-secondary">Email</div>
+            <div class="fw-semibold">@Model.Email</div>
+        </div>
+        <div class="col-sm-6">
+            <div class="text-secondary">Consentement RGPD</div>
+            <div class="fw-semibold text-success">@(Model.ConsentementRgpd ? "Validé" : "Non")</div>
+        </div>
+        <div class="col-sm-6">
+            <div class="text-secondary">Inscription</div>
+            <div class="fw-semibold">@Model.DateInscription.ToString("dd/MM/yyyy")</div>
+        </div>
+    </div>
+
+    @if (!User.IsInRole(Roles.Admin))
+    {
+        <div class="p-4 rounded-4 border border-danger-subtle bg-danger-subtle bg-opacity-10">
+            <h2 class="h6 fw-bold text-danger">Droit à l'effacement (RGPD)</h2>
+            <p class="small text-secondary mb-3">La suppression du compte est bloquée si des offres ou candidatures y sont encore associées.</p>
+            <form asp-action="SupprimerMonCompte" method="post" class="m-0" onsubmit="return confirm('Confirmer la suppression de votre compte ?');">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-danger btn-sm rounded-3">Supprimer définitivement mon compte</button>
+            </form>
+        </div>
+    }
+</div>
+

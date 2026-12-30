@@ -1,0 +1,62 @@
+@model List<OffreListItemViewModel>
+@{
+    ViewData["Title"] = "Mes offres publiées";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <p class="font-mono-label text-primary mb-1">ESPACE RECRUTEUR</p>
+        <h1 class="h3 fw-bold mb-0">Mes offres d'emploi</h1>
+    </div>
+    <a asp-action="Create" class="btn btn-primary portal-btn-primary px-4">
+        <i class="bi bi-plus-lg me-1"></i> Publier une offre
+    </a>
+</div>
+
+<div class="portal-card overflow-hidden">
+    @if (!Model.Any())
+    {
+        <div class="p-5 text-center text-secondary">Vous n'avez publié aucune offre pour le moment.</div>
+    }
+    else
+    {
+        <div class="list-group list-group-flush">
+            @foreach (var offre in Model)
+            {
+                <div class="list-group-item p-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                    <div>
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <h2 class="h6 fw-bold mb-0">@offre.Titre</h2>
+                            <span class="badge rounded-pill @(offre.AccepteCandidatures ? "text-bg-success" : "text-bg-secondary")">
+                                @(!offre.EstOuverte ? "Clôturée" : offre.AccepteCandidatures ? "Ouverte" : "Expirée")
+                            </span>
+                        </div>
+                        <div class="small text-secondary">@offre.Departement · @offre.Lieu · @offre.TypeContrat</div>
+                    </div>
+                    @if (offre.Competences.Count > 0)
+                    {
+                        <div class="d-flex flex-wrap gap-1">
+                            @foreach (var competence in offre.Competences)
+                            {
+                                <span class="badge rounded-pill text-bg-light border">@competence</span>
+                            }
+                        </div>
+                    }
+                    <div class="d-flex flex-wrap gap-2">
+                        <a asp-action="Edit" asp-route-id="@offre.Id" class="btn btn-outline-primary btn-sm rounded-3">Modifier</a>
+                        <form asp-action="BasculerStatut" asp-route-id="@offre.Id" method="post" class="m-0">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-outline-secondary btn-sm rounded-3">
+                                @(offre.EstOuverte ? "Clôturer" : "Réouvrir")
+                            </button>
+                        </form>
+                        <form asp-action="Delete" asp-route-id="@offre.Id" method="post" class="m-0" onsubmit="return confirm('Supprimer cette offre et ses candidatures ?');">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-outline-danger btn-sm rounded-3">Supprimer</button>
+                        </form>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

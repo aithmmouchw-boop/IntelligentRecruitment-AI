@@ -1,0 +1,106 @@
+@model List<OffreListItemViewModel>
+@{
+    ViewData["Title"] = "Offres d'emploi";
+    var page = (int)(ViewData["Page"] ?? 1);
+    var totalPages = (int)(ViewData["TotalPages"] ?? 1);
+}
+
+<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+    <div>
+        <p class="font-mono-label text-primary mb-1">CATALOGUE DES POSTES</p>
+        <h1 class="h3 fw-bold mb-0">Offres d'emploi ouvertes</h1>
+    </div>
+    @if (User.IsInRole(Roles.Recruteur))
+    {
+        <a asp-action="Create" class="btn btn-primary portal-btn-primary px-4">
+            <i class="bi bi-plus-lg me-1"></i> Publier une offre
+        </a>
+    }
+</div>
+
+<form method="get" class="portal-card p-3 mb-4">
+    <div class="row g-2">
+        <div class="col-md-5">
+            <input type="text" name="motCle" value="@ViewData["MotCle"]" class="form-control portal-input" placeholder="Mot-clé (titre, service, mission)..." />
+        </div>
+        <div class="col-md-3">
+            <select name="contrat" class="form-select portal-input">
+                <option value="">Tous les contrats</option>
+                @foreach (TypeContrat c in Enum.GetValues(typeof(TypeContrat)))
+                {
+                    <option value="@c" selected="@(ViewData["Contrat"]?.Equals(c) == true)">@c</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-4 d-flex gap-2">
+            <select name="lieu" class="form-select portal-input">
+                <option value="">Tous les lieux</option>
+                @foreach (var lieuReference in (List<LieuReference>)ViewData["LieuxReference"]!)
+                {
+                    <option value="@lieuReference.Ville" selected="@string.Equals((string?)ViewData["Lieu"], lieuReference.Ville, StringComparison.OrdinalIgnoreCase)">@lieuReference.Ville</option>
+                }
+            </select>
+            <button type="submit" class="btn btn-primary portal-btn-primary px-3">Filtrer</button>
+        </div>
+    </div>
+</form>
+
+<div class="portal-card overflow-hidden mb-3">
+    @if (!Model.Any())
+    {
+        <div class="p-5 text-center text-secondary">Aucune offre ouverte ne correspond à votre recherche.</div>
+    }
+    else
+    {
+        <div class="list-group list-group-flush">
+            @foreach (var offre in Model)
+            {
+                <div class="list-group-item p-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                    <div>
+                        <h2 class="h6 fw-bold mb-1">@offre.Titre</h2>
+                        <div class="small text-secondary">
+                            @offre.Departement · @offre.Lieu · @offre.TypeContrat · @offre.NombrePostes poste(s) · Clôture : @offre.DateLimite.ToString("dd/MM/yyyy")
+                        </div>
+                    </div>
+                    @if (offre.Competences.Count > 0)
+                    {
+                        <div class="d-flex flex-wrap gap-1">
+                            @foreach (var competence in offre.Competences)
+                            {
+                                <span class="badge rounded-pill text-bg-light border">@competence</span>
+                            }
+                        </div>
+                    }
+                    <div class="d-flex gap-2">
+                        <a asp-action="Details" asp-route-id="@offre.Id" class="btn btn-outline-secondary btn-sm rounded-3 px-3">
+                            Détails
+                        </a>
+                        @if (User.IsInRole(Roles.Candidat))
+                        {
+                            <a asp-controller="Candidatures" asp-action="Postuler" asp-route-offreId="@offre.Id" class="btn btn-primary portal-btn-primary btn-sm px-3 d-flex align-items-center">
+                                Postuler
+                            </a>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@if (totalPages > 1)
+{
+    <nav class="d-flex justify-content-between align-items-center">
+        <span class="small text-secondary font-mono-label">Page @(page) / @(totalPages)</span>
+        <div class="d-flex gap-2">
+            @if (page > 1)
+            {
+                <a asp-action="Index" asp-route-page="@(page - 1)" asp-route-motCle="@ViewData["MotCle"]" asp-route-contrat="@ViewData["Contrat"]" asp-route-lieu="@ViewData["Lieu"]" class="btn btn-outline-secondary btn-sm rounded-3">Précédent</a>
+            }
+            @if (page < totalPages)
+            {
+                <a asp-action="Index" asp-route-page="@(page + 1)" asp-route-motCle="@ViewData["MotCle"]" asp-route-contrat="@ViewData["Contrat"]" asp-route-lieu="@ViewData["Lieu"]" class="btn btn-outline-secondary btn-sm rounded-3">Suivant</a>
+            }
+        </div>
+    </nav>
+}

@@ -1,0 +1,29 @@
+@model MotDePasseOublieViewModel
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Mot de passe oublié";
+}
+
+<div class="portal-geo-lattice min-vh-100 d-flex align-items-center justify-content-center p-3 p-sm-4">
+    <section class="portal-card p-4 p-sm-5 w-100" style="max-width: 470px;" aria-labelledby="reset-request-title">
+        <a asp-action="Login" class="small text-decoration-none"><i class="bi bi-arrow-left me-1"></i>Retour à la connexion</a>
+        <div class="d-flex align-items-center gap-2 mt-4 mb-4">
+            <img src="~/images/logo.svg" alt="" width="38" height="38" />
+            <span class="font-mono-label text-secondary">RÉINITIALISATION SÉCURISÉE</span>
+        </div>
+        <h1 id="reset-request-title" class="h3 fw-bold mb-2">Mot de passe oublié ?</h1>
+        <p class="text-secondary mb-4">Saisissez l’adresse e-mail associée à votre compte. Nous vous enverrons un lien de réinitialisation.</p>
+
+        <form asp-action="MotDePasseOublie" method="post" novalidate>
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger small rounded-3"></div>
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label fw-semibold"></label>
+                <input asp-for="Email" class="form-control portal-input" autocomplete="email" inputmode="email" autofocus />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+            <button type="submit" class="btn btn-primary portal-btn-primary w-100">Envoyer le lien</button>
+        </form>
+        <p class="small text-secondary mt-4 mb-0"><i class="bi bi-shield-check me-1"></i>Pour votre sécurité, le résultat ne confirme pas si l’adresse correspond à un compte.</p>
+    </section>
+</div>

@@ -1,0 +1,76 @@
+@model RegisterViewModel
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Inscription";
+}
+
+<div class="portal-geo-lattice min-vh-100 d-flex align-items-center justify-content-center p-4">
+    <div class="portal-card p-4 p-sm-5 w-100" style="max-width: 480px;">
+        <div class="d-flex align-items-center gap-2 mb-3">
+            <img src="~/images/logo.svg" alt="Logo" width="32" height="32" />
+            <span class="font-mono-label text-secondary">INSCRIPTION</span>
+        </div>
+
+        <h1 class="h3 fw-bold mb-1">Créer un <span class="text-primary">compte</span></h1>
+        <p class="small text-secondary mb-4">Inscription publique réservée aux Candidats et Recruteurs.</p>
+
+        <form asp-action="Register" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger small rounded-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="RoleChoisi" class="form-label small fw-semibold"></label>
+                <select asp-for="RoleChoisi" class="form-select portal-input">
+                    <option value="@Roles.Candidat">Candidat</option>
+                    <option value="@Roles.Recruteur">Recruteur</option>
+                </select>
+                <span asp-validation-for="RoleChoisi" class="text-danger small"></span>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-sm-6">
+                    <label asp-for="Prenom" class="form-label small fw-semibold"></label>
+                    <input asp-for="Prenom" class="form-control portal-input" />
+                    <span asp-validation-for="Prenom" class="text-danger small"></span>
+                </div>
+                <div class="col-sm-6">
+                    <label asp-for="Nom" class="form-label small fw-semibold"></label>
+                    <input asp-for="Nom" class="form-control portal-input" />
+                    <span asp-validation-for="Nom" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label small fw-semibold"></label>
+                <input asp-for="Email" class="form-control portal-input" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-sm-6">
+                    <label asp-for="Password" class="form-label small fw-semibold"></label>
+                    <input asp-for="Password" class="form-control portal-input" />
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                </div>
+                <div class="col-sm-6">
+                    <label asp-for="ConfirmPassword" class="form-label small fw-semibold"></label>
+                    <input asp-for="ConfirmPassword" class="form-control portal-input" />
+                    <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="form-check mb-4">
+                <input asp-for="ConsentementRgpd" class="form-check-input" />
+                <label asp-for="ConsentementRgpd" class="form-check-label small text-secondary">
+                    J'accepte le traitement de mes données personnelles conformément au RGPD.
+                </label>
+                <span asp-validation-for="ConsentementRgpd" class="text-danger small d-block"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary portal-btn-primary w-100 mb-3">Créer mon compte</button>
+            <div class="text-center small text-secondary">
+                Déjà inscrit ? <a asp-action="Login" class="fw-semibold text-decoration-none">Se connecter</a>
+            </div>
+        </form>
+    </div>
+</div>

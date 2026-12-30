@@ -1,0 +1,180 @@
+@model PortailAccueilViewModel
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Portail de Recrutement";
+}
+
+<div class="container-fluid p-0">
+    <div class="row g-0 min-vh-100">
+        <!-- Colonne gauche : dégradé bleu marine -->
+        <aside class="col-lg-6 portal-navy-gradient text-white p-4 p-lg-5 d-flex flex-column justify-content-between">
+            <div>
+                <!-- En-tête organisation -->
+                <div class="d-flex align-items-center gap-3 p-3 rounded-4 border border-white border-opacity-10 mb-4" style="background: rgba(255,255,255,0.04);">
+                    <img src="~/images/logo.svg" alt="Logo Portail" width="40" height="40" />
+                    <div>
+                        <div class="fw-semibold text-white">Direction des Ressources Humaines</div>
+                        <div class="small text-white-50">Plateforme de Recrutement &amp; Suivi des Candidatures</div>
+                    </div>
+                </div>
+
+                <p class="font-mono-label text-info-emphasis mb-2">PLATEFORME OFFICIELLE</p>
+                <h1 class="display-5 fw-bold lh-sm mb-3">
+                    Portail de <br />
+                    <span style="color: #9EC3F8;">Recrutement</span>
+                </h1>
+                <p class="small text-white-50 mb-4" style="max-width: 520px;">
+                    Consultez les offres d'emploi ouvertes, postulez en ligne avec votre CV PDF et suivez vos candidatures et entretiens en temps réel.
+                </p>
+
+                <!-- Comment postuler : 3 onglets numérotés -->
+                <p class="font-mono-label text-white-50 mb-2">COMMENT POSTULER</p>
+                <div class="row g-2 mb-3">
+                    <div class="col-4">
+                        <button type="button" data-step-tab="1" class="step-tab active w-100 p-2 text-start small fw-medium">
+                            <span class="badge rounded-pill bg-light text-dark me-1">01</span> Créez votre compte
+                        </button>
+                    </div>
+                    <div class="col-4">
+                        <button type="button" data-step-tab="2" class="step-tab w-100 p-2 text-start small fw-medium">
+                            <span class="badge rounded-pill bg-light text-dark me-1">02</span> Déposez votre CV
+                        </button>
+                    </div>
+                    <div class="col-4">
+                        <button type="button" data-step-tab="3" class="step-tab w-100 p-2 text-start small fw-medium">
+                            <span class="badge rounded-pill bg-light text-dark me-1">03</span> Suivez vos dossiers
+                        </button>
+                    </div>
+                </div>
+
+                <div class="p-3 rounded-4 border border-white border-opacity-10 mb-4" style="background: rgba(255,255,255,0.04);">
+                    <div data-step-panel="1">
+                        <h2 class="h6 fw-semibold mb-1">1. Créez votre compte</h2>
+                        <p class="small text-white-50 mb-0">Inscrivez-vous en tant que Candidat ou Recruteur avec votre e-mail et validez le consentement RGPD.</p>
+                    </div>
+                    <div data-step-panel="2" class="d-none">
+                        <h2 class="h6 fw-semibold mb-1">2. Déposez votre dossier</h2>
+                        <p class="small text-white-50 mb-0">Sélectionnez une offre ouverte, rédigez votre lettre et joignez votre CV au format PDF (5 Mo max).</p>
+                    </div>
+                    <div data-step-panel="3" class="d-none">
+                        <h2 class="h6 fw-semibold mb-1">3. Suivez vos entretiens</h2>
+                        <p class="small text-white-50 mb-0">Consultez l'avancement de vos candidatures et vos convocations aux entretiens en ligne.</p>
+                    </div>
+                </div>
+
+                <!-- 3 cartes de chiffres -->
+                <div class="row g-3 mb-4">
+                    <div class="col-4">
+                        <div class="p-3 rounded-4 border border-white border-opacity-10" style="background: rgba(255,255,255,0.04);">
+                            <div class="h4 fw-bold mb-0">@Model.OffresOuvertes.Count</div>
+                            <div class="small text-white-50">Offres ouvertes</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-3 rounded-4 border border-white border-opacity-10" style="background: rgba(255,255,255,0.04);">
+                            <div class="h4 fw-bold mb-0">@Model.TotalPostes</div>
+                            <div class="small text-white-50">Postes à pourvoir</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-3 rounded-4 border border-white border-opacity-10" style="background: rgba(255,255,255,0.04);">
+                            <div class="h4 fw-bold mb-0">@Model.NombreLieux</div>
+                            <div class="small text-white-50">Villes &amp; sites</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Offres ouvertes : bandeau animé automatiquement -->
+                <p class="font-mono-label mb-2" style="color: #9EC3F8;">OFFRES OUVERTES</p>
+                @if (Model.OffresOuvertes.Any())
+                {
+                    <div class="offers-marquee-container">
+                        <div class="offers-marquee-track">
+                            @for (var pass = 0; pass < 2; pass++)
+                            {
+                                foreach (var offre in Model.OffresOuvertes)
+                                {
+                                    <a asp-controller="Offres" asp-action="Details" asp-route-id="@offre.Id" class="offer-marquee-card p-3 d-block">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <span class="badge-ouvert">Ouvert</span>
+                                            <span class="small text-white-50">@offre.NombrePostes poste(s)</span>
+                                        </div>
+                                        <div class="fw-bold small text-uppercase text-truncate mb-2">@offre.Titre</div>
+                                        <div class="small text-white-50 text-truncate"><i class="bi bi-geo-alt me-1"></i>@offre.Lieu · @offre.TypeContrat</div>
+                                        <div class="small text-white-50"><i class="bi bi-calendar3 me-1"></i>Limite : @offre.DateLimite.ToString("dd/MM/yyyy")</div>
+                                    </a>
+                                }
+                            }
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="p-3 rounded-4 border border-white border-opacity-10 small text-white-50">
+                        Aucune offre ouverte enregistrée pour le moment dans RecrutementDB.
+                    </div>
+                }
+            </div>
+        </aside>
+
+        <!-- Colonne droite : motif géométrique et carte de connexion -->
+        <section class="col-lg-6 portal-geo-lattice p-4 p-lg-5 d-flex flex-column justify-content-between">
+            <div class="text-end">
+                <a asp-controller="Offres" asp-action="Index" class="btn bg-white border rounded-pill px-4 py-2 small fw-semibold text-primary shadow-sm">
+                    <i class="bi bi-search me-1"></i> Explorer les offres
+                </a>
+            </div>
+
+            <div class="portal-card p-4 p-sm-5 mx-auto my-4 w-100" style="max-width: 440px;">
+                <p class="font-mono-label text-secondary mb-2">ESPACE PERSONNEL</p>
+                <h2 class="h3 fw-bold mb-1">Se <span class="text-primary">connecter</span></h2>
+                <p class="small text-secondary mb-4">Accédez à votre espace pour postuler aux offres et suivre vos candidatures.</p>
+
+                <form asp-controller="Account" asp-action="Login" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-3">
+                        <label asp-for="Login.Email" class="form-label small fw-semibold"></label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white"><i class="bi bi-envelope text-secondary"></i></span>
+                            <input asp-for="Login.Email" name="Email" class="form-control portal-input" placeholder="nom@exemple.com" />
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Login.Password" class="form-label small fw-semibold"></label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white"><i class="bi bi-lock text-secondary"></i></span>
+                            <input asp-for="Login.Password" name="Password" id="homePassword" class="form-control portal-input" placeholder="Entrez votre mot de passe" />
+                            <button type="button" data-toggle-password="homePassword" class="btn btn-outline-secondary" aria-label="Afficher le mot de passe">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div class="form-check">
+                            <input asp-for="Login.RememberMe" name="RememberMe" class="form-check-input" id="rememberHome" />
+                            <label class="form-check-label small text-secondary" for="rememberHome">Se souvenir de moi</label>
+                        </div>
+                        <a asp-controller="Account" asp-action="MotDePasseOublie" class="small text-decoration-none">Mot de passe oublié ?</a>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary portal-btn-primary w-100 mb-3">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Se connecter
+                    </button>
+
+                    <div class="text-center small text-secondary my-2">OU</div>
+
+                    <a asp-controller="Account" asp-action="Register" class="btn btn-outline-secondary w-100 portal-input d-flex align-items-center justify-content-center fw-semibold">
+                        <i class="bi bi-person-plus me-2 text-primary"></i> Créer un compte candidat
+                    </a>
+                </form>
+            </div>
+
+            <footer class="text-center font-mono-label text-secondary">
+                © 2026 Portail de Recrutement — Direction des Ressources Humaines
+            </footer>
+        </section>
+    </div>
+</div>

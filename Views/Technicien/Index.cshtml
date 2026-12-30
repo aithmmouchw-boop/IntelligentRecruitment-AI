@@ -1,0 +1,134 @@
+﻿@model TechnicienDashboardViewModel
+@{
+    ViewData["Title"] = "Console Technicien";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <p class="font-mono-label text-primary mb-1">CONSOLE TECHNICIEN</p>
+        <h1 class="h3 fw-bold mb-0">Maintenance &amp; Support</h1>
+    </div>
+    <span class="badge rounded-pill text-bg-light border text-primary px-3 py-2">Données candidats masquées (RGPD)</span>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="portal-card p-4">
+            <div class="small text-secondary">Base MySQL (recrutement_db)</div>
+            <div class="h5 fw-bold @(Model.BaseSqlConnectee ? "text-success" : "text-danger") mb-0">
+                @(Model.BaseSqlConnectee ? "Connectée" : "Hors ligne")
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="portal-card p-4">
+            <div class="small text-secondary">Stockage CV (Storage/cvs)</div>
+            <div class="h5 fw-bold @(Model.StockageCvsDisponible ? "text-success" : "text-warning") mb-0">
+                @(Model.StockageCvsDisponible ? "Prêt (hors wwwroot)" : "À initialiser")
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="portal-card p-4">
+            <div class="small text-secondary">Journaux récents</div>
+            <div class="h5 fw-bold mb-0">@Model.Journaux.Count entrées</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="portal-card p-4 h-100">
+            <h2 class="h6 fw-bold mb-3">Support comptes (déblocage &amp; réinitialisation)</h2>
+            <div class="list-group list-group-flush">
+                @foreach (var c in Model.Comptes)
+                {
+                    <div class="list-group-item px-0 py-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div>
+                                <div class="fw-semibold small">@c.NomComplet (@c.Role)</div>
+                                <div class="small text-secondary">@c.Email</div>
+                            </div>
+                            @if (c.EstVerrouille)
+                            {
+                                <form asp-action="DebloquerCompte" asp-route-id="@c.Id" method="post" class="m-0">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-warning btn-sm rounded-3">Débloquer</button>
+                                </form>
+                            }
+                        </div>
+                        <form asp-action="EnvoyerLienReinitialisation" asp-route-id="@c.Id" method="post" class="m-0">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-outline-primary btn-sm rounded-3">Envoyer un lien de réinitialisation</button>
+                    </form>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="portal-card p-4 h-100">
+            <h2 class="h6 fw-bold mb-3">Journaux système &amp; erreurs</h2>
+            <div class="overflow-auto" style="max-height: 360px;">
+                @foreach (var log in Model.Journaux)
+                {
+                    <div class="p-2 rounded-3 bg-light mb-2 small">
+                        <strong class="text-primary">[@log.Niveau] @log.Source</strong> · <span class="text-secondary">@log.Horodatage.ToString("dd/MM HH:mm")</span><br />
+                        @log.Message
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="portal-card p-4">
+            <h2 class="h6 fw-bold mb-3">Référentiel Compétences</h2>
+            <form asp-action="AjouterCompetence" method="post" class="d-flex gap-2 mb-3">
+                @Html.AntiForgeryToken()
+                <input type="text" name="nom" maxlength="100" required class="form-control portal-input" placeholder="Nouvelle compétence..." />
+                <button type="submit" class="btn btn-primary portal-btn-primary px-3">Ajouter</button>
+            </form>
+            <ul class="list-group list-group-flush">
+                @foreach (var comp in Model.Competences)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0 small">
+                        <span>@comp.Nom</span>
+                        <form asp-action="SupprimerCompetence" asp-route-id="@comp.Id" method="post" class="m-0">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-link btn-sm text-danger p-0">Supprimer</button>
+                        </form>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="portal-card p-4">
+            <h2 class="h6 fw-bold mb-3">Référentiel Lieux</h2>
+            <form asp-action="AjouterLieu" method="post" class="d-flex gap-2 mb-3">
+                @Html.AntiForgeryToken()
+                <input type="text" name="ville" maxlength="120" required class="form-control portal-input" placeholder="Nouvelle ville..." />
+                <button type="submit" class="btn btn-primary portal-btn-primary px-3">Ajouter</button>
+            </form>
+            <ul class="list-group list-group-flush">
+                @foreach (var lieu in Model.Lieux)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0 small">
+                        <span>@lieu.Ville</span>
+                        <form asp-action="SupprimerLieu" asp-route-id="@lieu.Id" method="post" class="m-0">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-link btn-sm text-danger p-0">Supprimer</button>
+                        </form>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>
+
+

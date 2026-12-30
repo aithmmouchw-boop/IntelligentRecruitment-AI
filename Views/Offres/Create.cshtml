@@ -1,0 +1,85 @@
+@model OffreCreateViewModel
+@{
+    ViewData["Title"] = "Publier une offre";
+}
+
+<div class="portal-card p-4 p-sm-5 mx-auto" style="max-width: 720px;">
+    <p class="font-mono-label text-primary mb-1">NOUVELLE OFFRE</p>
+    <h1 class="h3 fw-bold mb-4">Publier une offre d'emploi</h1>
+
+    <form asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger small rounded-3"></div>
+
+        <div class="mb-3">
+            <label asp-for="Titre" class="form-label small fw-semibold"></label>
+            <input asp-for="Titre" class="form-control portal-input" />
+            <span asp-validation-for="Titre" class="text-danger small"></span>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label asp-for="Departement" class="form-label small fw-semibold"></label>
+                <input asp-for="Departement" class="form-control portal-input" />
+                <span asp-validation-for="Departement" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="LieuReferenceId" class="form-label small fw-semibold"></label>
+                <select asp-for="LieuReferenceId" asp-items="Model.LieuxDisponibles" class="form-select portal-input">
+                    <option value="">Choisir une ville</option>
+                </select>
+                <span asp-validation-for="LieuReferenceId" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-4">
+                <label asp-for="TypeContrat" class="form-label small fw-semibold"></label>
+                <select asp-for="TypeContrat" asp-items="Html.GetEnumSelectList<TypeContrat>()" class="form-select portal-input"></select>
+                <span asp-validation-for="TypeContrat" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="NombrePostes" class="form-label small fw-semibold"></label>
+                <input asp-for="NombrePostes" class="form-control portal-input" />
+                <span asp-validation-for="NombrePostes" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="DateLimite" class="form-label small fw-semibold"></label>
+                <input asp-for="DateLimite" type="date" class="form-control portal-input" />
+                <span asp-validation-for="DateLimite" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Description" class="form-label small fw-semibold"></label>
+            <textarea asp-for="Description" rows="4" class="form-control portal-input"></textarea>
+            <span asp-validation-for="Description" class="text-danger small"></span>
+        </div>
+
+        <div class="mb-4">
+            <label asp-for="Prerequis" class="form-label small fw-semibold"></label>
+            <textarea asp-for="Prerequis" rows="3" class="form-control portal-input"></textarea>
+            <span asp-validation-for="Prerequis" class="text-danger small"></span>
+        </div>
+
+        <fieldset class="mb-4">
+            <legend class="form-label small fw-semibold">Compétences recherchées</legend>
+            <div class="row g-2">
+                @foreach (var competence in Model.CompetencesDisponibles)
+                {
+                    <div class="col-sm-6">
+                        <label class="form-check">
+                            <input class="form-check-input" type="checkbox" name="CompetenceIds" value="@competence.Value" checked="@competence.Selected" />
+                            <span class="form-check-label">@competence.Text</span>
+                        </label>
+                    </div>
+                }
+            </div>
+        </fieldset>
+
+        <div class="d-flex justify-content-end gap-2">
+            <a asp-action="Index" class="btn btn-outline-secondary rounded-3 px-4">Annuler</a>
+            <button type="submit" class="btn btn-primary portal-btn-primary px-4">Publier l'offre</button>
+        </div>
+    </form>
+</div>

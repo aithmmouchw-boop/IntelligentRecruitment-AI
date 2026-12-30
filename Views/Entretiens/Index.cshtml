@@ -1,0 +1,44 @@
+@model List<EntretienItemViewModel>
+@{
+    ViewData["Title"] = "Entretiens planifiés";
+}
+
+<div class="mb-4">
+    <p class="font-mono-label text-primary mb-1">ESPACE RECRUTEUR</p>
+    <h1 class="h3 fw-bold mb-0">Entretiens &amp; Comptes-rendus</h1>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="portal-card p-5 text-center text-secondary">Aucun entretien planifié.</div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var ent in Model)
+        {
+            <div class="col-md-6">
+                <div class="portal-card p-4">
+                    <h2 class="h6 fw-bold mb-1">@ent.CandidatNomComplet</h2>
+                    <p class="small text-secondary mb-3">@ent.OffreTitre · @ent.DateHeure.ToString("dd/MM/yyyy HH:mm") · @ent.Mode.Libelle()</p>
+                    <form asp-action="MettreAJour" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="Id" value="@ent.Id" />
+                        <div class="mb-2">
+                            <select name="Statut" class="form-select form-select-sm rounded-3">
+                                @foreach (StatutEntretien st in Enum.GetValues(typeof(StatutEntretien)))
+                                {
+                                    <option value="@st" selected="@(ent.Statut == st)">@st.Libelle()</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <textarea name="Commentaire" maxlength="2000" rows="2" class="form-control form-control-sm rounded-3">@ent.Commentaire</textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary portal-btn-primary btn-sm px-3">Mettre à jour</button>
+                    </form>
+                </div>
+            </div>
+        }
+    </div>
+}

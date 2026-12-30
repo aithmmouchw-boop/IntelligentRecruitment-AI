@@ -1,0 +1,40 @@
+@model List<CandidatureItemViewModel>
+@{
+    ViewData["Title"] = "Mes candidatures";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <p class="font-mono-label text-primary mb-1">ESPACE CANDIDAT</p>
+        <h1 class="h3 fw-bold mb-0">Mes candidatures</h1>
+    </div>
+    <a asp-controller="Offres" asp-action="Index" class="btn btn-primary portal-btn-primary px-4">Explorer les offres</a>
+</div>
+
+<div class="portal-card overflow-hidden">
+    @if (!Model.Any())
+    {
+        <div class="p-5 text-center text-secondary">Vous n'avez déposé aucune candidature pour l'instant.</div>
+    }
+    else
+    {
+        <div class="list-group list-group-flush">
+            @foreach (var item in Model)
+            {
+                <div class="list-group-item p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div>
+                            <h2 class="h6 fw-bold mb-0">@item.OffreTitre</h2>
+                            <small class="text-secondary">@item.OffreLieu · Déposée le @item.DateDepot.ToString("dd/MM/yyyy")</small>
+                        </div>
+                        <span class="badge rounded-pill @item.Statut.CouleurBadge()">@item.Statut.Libelle()</span>
+                    </div>
+                    <div class="p-3 rounded-3 bg-light small text-secondary">
+                        <strong>CV joint :</strong> @item.CvNomOriginal (@item.CvTailleKo Ko)<br />
+                        @item.LettreMotivation
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

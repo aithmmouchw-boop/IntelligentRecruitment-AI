@@ -1,0 +1,62 @@
+@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Tableau de bord Admin";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <p class="font-mono-label text-primary mb-1">ADMINISTRATION</p>
+        <h1 class="h3 fw-bold mb-0">Tableau de bord Administrateur</h1>
+    </div>
+    <a asp-action="CreerInterne" class="btn btn-primary portal-btn-primary px-4">
+        <i class="bi bi-person-plus me-1"></i> Créer un utilisateur interne
+    </a>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="portal-card p-4">
+            <div class="small text-secondary">Utilisateurs</div>
+            <div class="h3 fw-bold mb-0">@Model.TotalUtilisateurs</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="portal-card p-4">
+            <div class="small text-secondary">Offres totales</div>
+            <div class="h3 fw-bold text-primary mb-0">@Model.TotalOffres</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="portal-card p-4">
+            <div class="small text-secondary">Offres ouvertes</div>
+            <div class="h3 fw-bold text-success mb-0">@Model.OffresOuvertes</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="portal-card p-4">
+            <div class="small text-secondary">Candidatures</div>
+            <div class="h3 fw-bold mb-0">@Model.TotalCandidatures</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <a asp-action="Utilisateurs" class="portal-card p-4 d-block text-decoration-none text-dark h-100">
+            <h2 class="h6 fw-bold mb-1">Utilisateurs &amp; Rôles</h2>
+            <p class="small text-secondary mb-0">Créer des comptes Technicien/Admin, modifier les rôles ou verrouiller un accès.</p>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a asp-action="Offres" class="portal-card p-4 d-block text-decoration-none text-dark h-100">
+            <h2 class="h6 fw-bold mb-1">Modération des offres</h2>
+            <p class="small text-secondary mb-0">Superviser, clôturer ou supprimer toute offre publiée.</p>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a asp-controller="Technicien" asp-action="Index" class="portal-card p-4 d-block text-decoration-none text-dark h-100">
+            <h2 class="h6 fw-bold mb-1">Console Technique</h2>
+            <p class="small text-secondary mb-0">Consulter les journaux système, l'état MySQL et les référentiels.</p>
+        </a>
+    </div>
+</div>
