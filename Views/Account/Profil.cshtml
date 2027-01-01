@@ -1,41 +1,149 @@
-﻿@model ApplicationUser
+@model ProfilCandidatViewModel
 @{
-    ViewData["Title"] = "Mon profil & RGPD";
+    ViewData["Title"] = "Mon profil";
+    var user = Model.Utilisateur;
+    var initiales = (string.IsNullOrWhiteSpace(user.Prenom) ? "" : user.Prenom[..1]) + (string.IsNullOrWhiteSpace(user.Nom) ? "" : user.Nom[..1]);
 }
 
-<div class="portal-card p-4 p-sm-5 mx-auto" style="max-width: 640px;">
-    <p class="font-mono-label text-primary mb-1">CONFIDENTIALITÉ &amp; RGPD</p>
-    <h1 class="h3 fw-bold mb-4">Mon profil personnel</h1>
+<div class="mb-4"><p class="font-mono-label text-primary mb-1">ESPACE PERSONNEL</p><h1 class="h2 fw-bold mb-0">Mon profil</h1></div>
 
-    <div class="row g-3 mb-4 small">
-        <div class="col-sm-6">
-            <div class="text-secondary">Nom complet</div>
-            <div class="fw-semibold">@Model.Prenom @Model.Nom</div>
-        </div>
-        <div class="col-sm-6">
-            <div class="text-secondary">Email</div>
-            <div class="fw-semibold">@Model.Email</div>
-        </div>
-        <div class="col-sm-6">
-            <div class="text-secondary">Consentement RGPD</div>
-            <div class="fw-semibold text-success">@(Model.ConsentementRgpd ? "Validé" : "Non")</div>
-        </div>
-        <div class="col-sm-6">
-            <div class="text-secondary">Inscription</div>
-            <div class="fw-semibold">@Model.DateInscription.ToString("dd/MM/yyyy")</div>
+<section class="portal-card overflow-hidden mb-4" aria-labelledby="profile-heading">
+    <div class="candidate-profile-cover candidate-profile-cover-large"></div>
+    <div class="p-4 p-md-5">
+        <div class="d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-3">
+            <div class="d-flex flex-column flex-sm-row align-items-sm-end gap-3">
+                <div class="candidate-profile-avatar candidate-profile-avatar-large" aria-hidden="true">@initiales</div>
+                <div><h2 id="profile-heading" class="h3 fw-bold mb-1">@user.Prenom @user.Nom</h2><p class="text-secondary mb-2">@(string.IsNullOrWhiteSpace(user.AccrocheProfil) ? "Ajoutez une accroche pour présenter votre profil." : user.AccrocheProfil)</p><div class="d-flex flex-wrap align-items-center gap-3 small"><span class="text-secondary"><i class="bi bi-envelope me-1" aria-hidden="true"></i>@user.Email <span class="text-secondary">(visible uniquement par vous)</span></span>@if (User.IsInRole(Roles.Candidat)) { <span class="text-primary fw-semibold"><i class="bi bi-people me-1" aria-hidden="true"></i>@Model.NombreConnexions connexion(s)</span> }</div></div>
+            </div>
+            @if (User.IsInRole(Roles.Candidat)) { <a href="#publications" class="btn btn-outline-primary rounded-pill flex-shrink-0"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Ajouter une section</a> }
         </div>
     </div>
+</section>
 
-    @if (!User.IsInRole(Roles.Admin))
-    {
-        <div class="p-4 rounded-4 border border-danger-subtle bg-danger-subtle bg-opacity-10">
-            <h2 class="h6 fw-bold text-danger">Droit à l'effacement (RGPD)</h2>
-            <p class="small text-secondary mb-3">La suppression du compte est bloquée si des offres ou candidatures y sont encore associées.</p>
-            <form asp-action="SupprimerMonCompte" method="post" class="m-0" onsubmit="return confirm('Confirmer la suppression de votre compte ?');">
-                @Html.AntiForgeryToken()
-                <button type="submit" class="btn btn-danger btn-sm rounded-3">Supprimer définitivement mon compte</button>
-            </form>
-        </div>
-    }
-</div>
+@if (User.IsInRole(Roles.Candidat))
+{
+    <div class="row g-4 align-items-start">
+        <main class="col-12 col-lg-8">
+            <section id="publications" class="portal-card p-3 p-sm-4 mb-4" aria-labelledby="publications-title">
+                <div class="d-flex justify-content-between align-items-center gap-3 mb-3"><div><h2 id="publications-title" class="h4 fw-bold mb-1">Activité et publications</h2><p class="small text-secondary mb-0">Partagez une actualité professionnelle sur votre profil.</p></div><span class="badge rounded-pill text-bg-light">@Model.Publications.Count publication(s)</span></div>
+                <form asp-action="AjouterPublication" method="post" class="border rounded-4 p-3 bg-light-subtle">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+                    <label asp-for="NouvellePublication.Contenu" class="form-label fw-semibold"></label>
+                    <textarea asp-for="NouvellePublication.Contenu" class="form-control portal-input" rows="3" maxlength="2000" placeholder="Sur quoi travaillez-vous ?" aria-describedby="post-privacy"></textarea>
+                    <span asp-validation-for="NouvellePublication.Contenu" class="text-danger small"></span>
+                    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mt-3"><span id="post-privacy" class="small text-secondary"><i class="bi bi-shield-lock me-1" aria-hidden="true"></i>Publication enregistrée dans votre espace personnel.</span><button type="submit" class="btn btn-primary portal-btn-primary rounded-pill px-4">Publier</button></div>
+                </form>
+                @if (Model.Publications.Count == 0)
+                {
+                    <div class="text-center py-4"><i class="bi bi-chat-square-text fs-2 text-secondary" aria-hidden="true"></i><p class="fw-semibold mb-1 mt-2">Aucune publication pour l’instant</p><p class="small text-secondary mb-0">Votre première actualité apparaîtra ici.</p></div>
+                }
+                else
+                {
+                    @foreach (var post in Model.Publications)
+                    {
+                        <article class="border-top mt-3 pt-3">
+                            <div class="d-flex justify-content-between align-items-start gap-3"><div><strong>@user.Prenom @user.Nom</strong><div class="small text-secondary">@post.DatePublication.ToLocalTime().ToString("dd/MM/yyyy à HH:mm")</div></div><form asp-action="SupprimerPublication" method="post" onsubmit="return confirm('Supprimer cette publication ?');">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@post.Id" /><button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">Supprimer</button></form></div>
+                            <p class="mt-3 mb-0 text-break">@post.Contenu</p>
+                        </article>
+                    }
+                }
+            </section>
 
+            <section class="portal-card p-3 p-sm-4 mb-4" aria-labelledby="experience-title">
+                <div class="d-flex justify-content-between align-items-center mb-3"><h2 id="experience-title" class="h4 fw-bold mb-0">Expérience</h2><span class="badge text-bg-light">@Model.Experiences.Count</span></div>
+                @if (Model.Experiences.Count == 0) { <p class="small text-secondary">Ajoutez vos postes et missions pour compléter votre parcours.</p> }
+                @foreach (var experience in Model.Experiences)
+                {
+                    <article class="border-top py-3 d-flex justify-content-between gap-3"><div><h3 class="h6 fw-bold mb-1">@experience.Poste</h3><div>@experience.Entreprise@if (!string.IsNullOrWhiteSpace(experience.Lieu)) { <span> · @experience.Lieu</span> }</div><div class="small text-secondary">@experience.DateDebut.ToString("MMM yyyy") – @(experience.PosteActuel ? "Aujourd’hui" : experience.DateFin?.ToString("MMM yyyy") ?? "En cours")</div>@if (!string.IsNullOrWhiteSpace(experience.Description)) { <p class="small mt-2 mb-0">@experience.Description</p> }</div><form asp-action="SupprimerExperience" method="post" onsubmit="return confirm('Supprimer cette expérience ?');">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@experience.Id" /><button class="btn btn-sm btn-outline-danger rounded-pill" type="submit" aria-label="Supprimer l’expérience">Supprimer</button></form></article>
+                }
+                <details class="border-top pt-3 mt-2"><summary class="btn btn-outline-primary btn-sm rounded-pill"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Ajouter une expérience</summary>
+                    <form asp-action="AjouterExperience" method="post" class="row g-3 mt-1">
+                        @Html.AntiForgeryToken()<div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+                        <div class="col-md-6"><label asp-for="NouvelleExperience.Poste" class="form-label small fw-semibold"></label><input asp-for="NouvelleExperience.Poste" class="form-control portal-input" /><span asp-validation-for="NouvelleExperience.Poste" class="text-danger small"></span></div>
+                        <div class="col-md-6"><label asp-for="NouvelleExperience.Entreprise" class="form-label small fw-semibold"></label><input asp-for="NouvelleExperience.Entreprise" class="form-control portal-input" /><span asp-validation-for="NouvelleExperience.Entreprise" class="text-danger small"></span></div>
+                        <div class="col-md-6"><label asp-for="NouvelleExperience.Lieu" class="form-label small fw-semibold"></label><input asp-for="NouvelleExperience.Lieu" class="form-control portal-input" /></div>
+                        <div class="col-md-3"><label asp-for="NouvelleExperience.DateDebut" class="form-label small fw-semibold"></label><input asp-for="NouvelleExperience.DateDebut" class="form-control portal-input" /><span asp-validation-for="NouvelleExperience.DateDebut" class="text-danger small"></span></div>
+                        <div class="col-md-3"><label asp-for="NouvelleExperience.DateFin" class="form-label small fw-semibold"></label><input asp-for="NouvelleExperience.DateFin" class="form-control portal-input" /></div>
+                        <div class="col-12"><label asp-for="NouvelleExperience.Description" class="form-label small fw-semibold"></label><textarea asp-for="NouvelleExperience.Description" class="form-control portal-input" rows="2"></textarea></div>
+                        <div class="col-12 form-check ms-2"><input asp-for="NouvelleExperience.PosteActuel" class="form-check-input" /><label asp-for="NouvelleExperience.PosteActuel" class="form-check-label small"></label></div>
+                        <div class="col-12"><button type="submit" class="btn btn-primary portal-btn-primary btn-sm rounded-pill px-3">Enregistrer l’expérience</button></div>
+                    </form>
+                </details>
+            </section>
+
+            <section class="portal-card p-3 p-sm-4" aria-labelledby="education-title">
+                <div class="d-flex justify-content-between align-items-center mb-3"><h2 id="education-title" class="h4 fw-bold mb-0">Formation</h2><span class="badge text-bg-light">@Model.Formations.Count</span></div>
+                @if (Model.Formations.Count == 0) { <p class="small text-secondary">Ajoutez vos études et diplômes.</p> }
+                @foreach (var education in Model.Formations)
+                {
+                    <article class="border-top py-3 d-flex justify-content-between gap-3"><div><h3 class="h6 fw-bold mb-1">@education.Etablissement</h3><div>@education.Diplome</div>@if (!string.IsNullOrWhiteSpace(education.Domaine)) { <div class="small text-secondary">@education.Domaine</div> }<div class="small text-secondary">@education.DateDebut.ToString("yyyy") – @(education.DateFin?.ToString("yyyy") ?? "En cours")</div></div><form asp-action="SupprimerFormation" method="post" onsubmit="return confirm('Supprimer cette formation ?');">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@education.Id" /><button class="btn btn-sm btn-outline-danger rounded-pill" type="submit">Supprimer</button></form></article>
+                }
+                <details class="border-top pt-3 mt-2"><summary class="btn btn-outline-primary btn-sm rounded-pill"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Ajouter une formation</summary>
+                    <form asp-action="AjouterFormation" method="post" class="row g-3 mt-1">
+                        @Html.AntiForgeryToken()<div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+                        <div class="col-md-6"><label asp-for="NouvelleFormation.Etablissement" class="form-label small fw-semibold"></label><input asp-for="NouvelleFormation.Etablissement" class="form-control portal-input" /><span asp-validation-for="NouvelleFormation.Etablissement" class="text-danger small"></span></div>
+                        <div class="col-md-6"><label asp-for="NouvelleFormation.Diplome" class="form-label small fw-semibold"></label><input asp-for="NouvelleFormation.Diplome" class="form-control portal-input" /><span asp-validation-for="NouvelleFormation.Diplome" class="text-danger small"></span></div>
+                        <div class="col-12"><label asp-for="NouvelleFormation.Domaine" class="form-label small fw-semibold"></label><input asp-for="NouvelleFormation.Domaine" class="form-control portal-input" /></div>
+                        <div class="col-md-6"><label asp-for="NouvelleFormation.DateDebut" class="form-label small fw-semibold"></label><input asp-for="NouvelleFormation.DateDebut" class="form-control portal-input" /></div>
+                        <div class="col-md-6"><label asp-for="NouvelleFormation.DateFin" class="form-label small fw-semibold"></label><input asp-for="NouvelleFormation.DateFin" class="form-control portal-input" /></div>
+                        <div class="col-12"><button type="submit" class="btn btn-primary portal-btn-primary btn-sm rounded-pill px-3">Enregistrer la formation</button></div>
+                    </form>
+                </details>
+            </section>
+        </main>
+
+        <aside class="col-12 col-lg-4">
+            <section class="portal-card p-3 p-sm-4 mb-4" aria-labelledby="skills-title">
+                <div class="d-flex justify-content-between align-items-center mb-3"><h2 id="skills-title" class="h4 fw-bold mb-0">Compétences</h2><span class="badge text-bg-light">@Model.Competences.Count</span></div>
+                @if (Model.Competences.Count == 0) { <p class="small text-secondary">Ajoutez les compétences que vous souhaitez mettre en avant.</p> }
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    @foreach (var skill in Model.Competences)
+                    {
+                        var niveau = skill.Niveau switch { 1 => "Débutant", 2 => "Intermédiaire", 3 => "Avancé", 4 => "Expert", _ => "" };
+                        <div class="badge rounded-pill bg-primary-subtle text-primary d-flex align-items-center gap-2 py-2 px-3"><span>@skill.Nom <small class="fw-normal">· @niveau</small></span><form asp-action="SupprimerCompetence" method="post" onsubmit="return confirm('Retirer cette compétence ?');">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@skill.Id" /><button type="submit" class="btn-close" style="font-size:.55rem" aria-label="Retirer @skill.Nom"></button></form></div>
+                    }
+                </div>
+                <details class="border-top pt-3"><summary class="btn btn-outline-primary btn-sm rounded-pill"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Ajouter une compétence</summary>
+                    <form asp-action="AjouterCompetence" method="post" class="row g-2 mt-1">
+                        @Html.AntiForgeryToken()<div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+                        <div class="col-12"><label asp-for="NouvelleCompetence.Nom" class="form-label small fw-semibold"></label><input asp-for="NouvelleCompetence.Nom" class="form-control portal-input" /><span asp-validation-for="NouvelleCompetence.Nom" class="text-danger small"></span></div>
+                        <div class="col-12"><label asp-for="NouvelleCompetence.Niveau" class="form-label small fw-semibold"></label><select asp-for="NouvelleCompetence.Niveau" class="form-select portal-input"><option value="1">Débutant</option><option value="2">Intermédiaire</option><option value="3">Avancé</option><option value="4">Expert</option></select></div>
+                        <div class="col-12"><button type="submit" class="btn btn-primary portal-btn-primary btn-sm rounded-pill px-3">Ajouter</button></div>
+                    </form>
+                </details>
+            </section>
+
+            <section class="portal-card p-3 p-sm-4 mb-4" aria-labelledby="visibility-title">
+                <h2 id="visibility-title" class="h5 fw-bold">Visibilité du profil</h2>
+                <p class="small text-secondary">Votre adresse e-mail et votre CV ne sont jamais affichés dans la communauté.</p>
+                <form asp-action="MettreAJourVisibiliteProfil" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="form-check mb-3"><input class="form-check-input" type="checkbox" id="profilVisible" name="profilVisible" value="true" checked="@(user.ProfilVisible ? "checked" : null)" /><input type="hidden" name="profilVisible" value="false" /><label class="form-check-label small fw-semibold" for="profilVisible">Afficher mon profil aux autres candidats</label></div>
+                    <label class="form-label small fw-semibold" for="accrocheProfil">Accroche professionnelle</label><input class="form-control portal-input mb-3" id="accrocheProfil" name="accrocheProfil" value="@user.AccrocheProfil" maxlength="160" />
+                    <button type="submit" class="btn btn-outline-primary btn-sm rounded-pill">Enregistrer</button>
+                </form>
+                <form asp-action="MettreAJourVisibiliteContenu" method="post" class="border-top mt-3 pt-3">
+                    @Html.AntiForgeryToken()
+                    <div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="contenuProfilVisible" name="contenuProfilVisible" value="true" checked="@(user.ContenuProfilVisible ? "checked" : null)" /><input type="hidden" name="contenuProfilVisible" value="false" /><label class="form-check-label small fw-semibold" for="contenuProfilVisible">Partager mes publications, compétences, formations et expériences</label></div>
+                    <p class="small text-secondary">Désactivé par défaut. Les autres candidats pourront consulter ces sections depuis votre profil public.</p>
+                    <button type="submit" class="btn btn-outline-primary btn-sm rounded-pill">Enregistrer le partage</button>
+                </form>
+            </section>
+
+            <section class="portal-card p-3 p-sm-4 mb-4"><h2 class="h6 fw-bold">Informations du compte</h2><div class="small text-secondary">E-mail</div><div class="small fw-semibold mb-2">@user.Email</div><div class="small text-secondary">Inscription</div><div class="small fw-semibold">@user.DateInscription.ToString("dd/MM/yyyy")</div><div class="small text-secondary mt-2">Consentement RGPD</div><div class="small fw-semibold text-success">@(user.ConsentementRgpd ? "Validé" : "Non")</div></section>
+        </aside>
+    </div>
+}
+else
+{
+    <section class="portal-card p-4"><h2 class="h5 fw-bold">Informations personnelles</h2><div class="row g-3 small"><div class="col-sm-6"><div class="text-secondary">Nom complet</div><div class="fw-semibold">@user.Prenom @user.Nom</div></div><div class="col-sm-6"><div class="text-secondary">E-mail</div><div class="fw-semibold">@user.Email</div></div><div class="col-sm-6"><div class="text-secondary">Consentement RGPD</div><div class="fw-semibold text-success">@(user.ConsentementRgpd ? "Validé" : "Non")</div></div><div class="col-sm-6"><div class="text-secondary">Inscription</div><div class="fw-semibold">@user.DateInscription.ToString("dd/MM/yyyy")</div></div></div></section>
+}
+
+@if (!User.IsInRole(Roles.Admin))
+{
+    <div class="p-4 mt-4 rounded-4 border border-danger-subtle bg-danger-subtle bg-opacity-10">
+        <h2 class="h6 fw-bold text-danger">Droit à l’effacement (RGPD)</h2><p class="small text-secondary mb-3">La suppression du compte est bloquée si des offres ou candidatures y sont encore associées.</p>
+        <form asp-action="SupprimerMonCompte" method="post" class="m-0" onsubmit="return confirm('Confirmer la suppression de votre compte ?');">@Html.AntiForgeryToken()<button type="submit" class="btn btn-danger btn-sm rounded-3">Supprimer définitivement mon compte</button></form>
+    </div>
+}

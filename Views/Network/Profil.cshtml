@@ -1,0 +1,59 @@
+@model ProfilPublicCandidatViewModel
+@{
+    ViewData["Title"] = $"Profil de {Model.Prenom} {Model.Nom}";
+    var initiales = (string.IsNullOrWhiteSpace(Model.Prenom) ? "C" : Model.Prenom[..1]) + (string.IsNullOrWhiteSpace(Model.Nom) ? "" : Model.Nom[..1]);
+}
+
+<a asp-action="Index" class="small text-decoration-none d-inline-flex align-items-center gap-1 mb-3"><i class="bi bi-arrow-left" aria-hidden="true"></i>Retour au réseau</a>
+<section class="portal-card overflow-hidden mb-4">
+    <div class="candidate-profile-cover candidate-profile-cover-large"></div>
+    <div class="p-4 p-md-5"><div class="d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-3"><div class="d-flex flex-column flex-sm-row align-items-sm-end gap-3"><div class="candidate-profile-avatar candidate-profile-avatar-large" aria-hidden="true">@initiales</div><div><h1 class="h3 fw-bold mb-1">@Model.Prenom @Model.Nom</h1><p class="text-secondary mb-2">@(string.IsNullOrWhiteSpace(Model.AccrocheProfil) ? "Candidat" : Model.AccrocheProfil)</p><span class="text-primary fw-semibold"><i class="bi bi-people me-1" aria-hidden="true"></i>@Model.NombreConnexions connexion(s)</span></div></div>
+            <div class="d-flex flex-wrap gap-2">
+                @if (Model.Relation == "Aucune")
+                {
+                    <form asp-action="Connect" method="post">@Html.AntiForgeryToken()<input type="hidden" name="userId" value="@Model.UserId" /><button type="submit" class="btn btn-primary portal-btn-primary rounded-pill"><i class="bi bi-person-plus me-1" aria-hidden="true"></i>Se connecter</button></form>
+                    <button type="button" class="btn btn-outline-secondary rounded-pill" disabled title="La messagerie sera accessible après acceptation"><i class="bi bi-chat-dots me-1" aria-hidden="true"></i>Message</button>
+                }
+                else if (Model.Relation == "Envoyee")
+                {
+                    <button type="button" class="btn btn-outline-secondary rounded-pill" disabled>Invitation envoyée</button><button type="button" class="btn btn-outline-secondary rounded-pill" disabled><i class="bi bi-chat-dots me-1" aria-hidden="true"></i>Message</button>
+                }
+                else if (Model.Relation == "Recue")
+                {
+                    <a asp-action="Index" class="btn btn-outline-primary rounded-pill">Répondre à l’invitation</a><button type="button" class="btn btn-outline-secondary rounded-pill" disabled><i class="bi bi-chat-dots me-1" aria-hidden="true"></i>Message</button>
+                }
+                else
+                {
+                    <span class="btn btn-primary portal-btn-primary rounded-pill disabled">Connecté</span><a asp-action="Conversation" asp-route-userId="@Model.UserId" class="btn btn-outline-primary rounded-pill"><i class="bi bi-chat-dots me-1" aria-hidden="true"></i>Message</a>
+                }
+            </div>
+        </div></div>
+</section>
+
+@if (!Model.PartageContenu)
+{
+    <section class="portal-card p-4 text-center"><i class="bi bi-shield-lock fs-2 text-primary" aria-hidden="true"></i><h2 class="h5 fw-bold mt-2">Informations détaillées privées</h2><p class="text-secondary mb-0">Ce candidat n’a pas activé le partage de ses publications, compétences, expériences et formations.</p></section>
+}
+else
+{
+    <div class="row g-4 align-items-start">
+        <main class="col-12 col-lg-8">
+            <section class="portal-card p-3 p-sm-4 mb-4"><div class="d-flex justify-content-between align-items-center mb-3"><h2 class="h4 fw-bold mb-0">Publications</h2><span class="badge text-bg-light">@Model.Publications.Count</span></div>
+                @if (Model.Publications.Count == 0) { <p class="small text-secondary mb-0">Aucune publication pour le moment.</p> }
+                @foreach (var post in Model.Publications) { <article class="border-top py-3"><div class="small text-secondary mb-2">@post.DatePublication.ToLocalTime().ToString("dd/MM/yyyy à HH:mm")</div><p class="mb-0 text-break">@post.Contenu</p></article> }
+            </section>
+            <section class="portal-card p-3 p-sm-4 mb-4"><h2 class="h4 fw-bold mb-3">Expérience</h2>
+                @if (Model.Experiences.Count == 0) { <p class="small text-secondary mb-0">Aucune expérience renseignée.</p> }
+                @foreach (var experience in Model.Experiences) { <article class="border-top py-3"><h3 class="h6 fw-bold mb-1">@experience.Poste</h3><div>@experience.Entreprise@if (!string.IsNullOrWhiteSpace(experience.Lieu)) { <span> · @experience.Lieu</span> }</div><div class="small text-secondary">@experience.DateDebut.ToString("MMM yyyy") – @(experience.PosteActuel ? "Aujourd’hui" : experience.DateFin?.ToString("MMM yyyy") ?? "En cours")</div>@if (!string.IsNullOrWhiteSpace(experience.Description)) { <p class="small mt-2 mb-0">@experience.Description</p> }</article> }
+            </section>
+            <section class="portal-card p-3 p-sm-4"><h2 class="h4 fw-bold mb-3">Formation</h2>
+                @if (Model.Formations.Count == 0) { <p class="small text-secondary mb-0">Aucune formation renseignée.</p> }
+                @foreach (var education in Model.Formations) { <article class="border-top py-3"><h3 class="h6 fw-bold mb-1">@education.Etablissement</h3><div>@education.Diplome</div>@if (!string.IsNullOrWhiteSpace(education.Domaine)) { <div class="small text-secondary">@education.Domaine</div> }<div class="small text-secondary">@education.DateDebut.ToString("yyyy") – @(education.DateFin?.ToString("yyyy") ?? "En cours")</div></article> }
+            </section>
+        </main>
+        <aside class="col-12 col-lg-4"><section class="portal-card p-3 p-sm-4"><h2 class="h5 fw-bold mb-3">Compétences</h2>
+            @if (Model.Competences.Count == 0) { <p class="small text-secondary mb-0">Aucune compétence renseignée.</p> }
+            <div class="d-flex flex-wrap gap-2">@foreach (var skill in Model.Competences) { var niveau = skill.Niveau switch { 1 => "Débutant", 2 => "Intermédiaire", 3 => "Avancé", 4 => "Expert", _ => "" }; <span class="badge rounded-pill bg-primary-subtle text-primary py-2 px-3">@skill.Nom · @niveau</span> }</div>
+        </section></aside>
+    </div>
+}

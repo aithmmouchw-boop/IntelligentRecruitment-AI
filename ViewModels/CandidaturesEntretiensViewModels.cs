@@ -4,6 +4,18 @@ using Recrutement.Web.Models;
 
 namespace Recrutement.Web.ViewModels;
 
+public class RecruteurDashboardViewModel
+{
+    public int OffresActives { get; set; }
+    public int OffresPubliees { get; set; }
+    public int CandidaturesRecues { get; set; }
+    public int CandidaturesAExaminer { get; set; }
+    public int EntretiensPlanifies { get; set; }
+    public int CandidatsRetenus { get; set; }
+    public List<CandidatureItemViewModel> DernieresCandidatures { get; set; } = new();
+    public List<EntretienItemViewModel> ProchainsEntretiens { get; set; } = new();
+}
+
 public class PostulerViewModel
 {
     [Range(1, int.MaxValue)]

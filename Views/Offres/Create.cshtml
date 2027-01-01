@@ -75,6 +75,15 @@
                     </div>
                 }
             </div>
+            <div class="mt-3 p-3 rounded-3 bg-light border">
+                <label for="nouvelleCompetence" class="form-label small fw-semibold">Ajouter une compétence spécifique à votre entreprise</label>
+                <div class="d-flex flex-column flex-sm-row gap-2">
+                    <input id="nouvelleCompetence" type="text" maxlength="100" class="form-control portal-input" placeholder="Ex. outil ou technologie" />
+                    <button id="ajouterCompetence" type="button" class="btn btn-outline-primary rounded-3 flex-shrink-0"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Ajouter</button>
+                </div>
+                <div id="competencesPersonnalisees" class="d-flex flex-wrap gap-2 mt-2" aria-live="polite"></div>
+                <span asp-validation-for="NouvellesCompetences" class="text-danger small"></span>
+            </div>
         </fieldset>
 
         <div class="d-flex justify-content-end gap-2">
@@ -83,3 +92,33 @@
         </div>
     </form>
 </div>
+
+@section Scripts {
+    <script>
+        (() => {
+            const input = document.getElementById('nouvelleCompetence');
+            const button = document.getElementById('ajouterCompetence');
+            const list = document.getElementById('competencesPersonnalisees');
+            if (!input || !button || !list) return;
+            function addSkill() {
+                const name = input.value.trim();
+                if (!name || name.length > 100) return;
+                const duplicate = [...list.querySelectorAll('input[type="hidden"]')].some(x => x.value.toLowerCase() === name.toLowerCase());
+                if (duplicate) { input.value = ''; return; }
+                const chip = document.createElement('span');
+                chip.className = 'badge text-bg-primary d-inline-flex align-items-center gap-2 p-2';
+                const label = document.createElement('span');
+                label.textContent = name;
+                const hidden = document.createElement('input');
+                hidden.type = 'hidden'; hidden.name = 'NouvellesCompetences'; hidden.value = name;
+                const remove = document.createElement('button');
+                remove.type = 'button'; remove.className = 'btn-close btn-close-white';
+                remove.setAttribute('aria-label', 'Retirer ' + name);
+                remove.addEventListener('click', () => chip.remove());
+                chip.append(label, hidden, remove); list.append(chip); input.value = ''; input.focus();
+            }
+            button.addEventListener('click', addSkill);
+            input.addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); addSkill(); } });
+        })();
+    </script>
+}

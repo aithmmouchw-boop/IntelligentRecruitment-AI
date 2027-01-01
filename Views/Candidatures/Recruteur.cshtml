@@ -3,51 +3,68 @@
     ViewData["Title"] = "Candidatures reçues";
 }
 
-<div class="mb-4">
-    <p class="font-mono-label text-primary mb-1">SUIVI RECRUTEUR</p>
-    <h1 class="h3 fw-bold mb-0">Candidatures reçues sur mes offres</h1>
-</div>
+<section class="recruiter-applications-page">
+    <header class="recruiter-applications-heading mb-4 mb-lg-5">
+        <p class="font-mono-label text-primary mb-2">Suivi des candidatures</p>
+        <h1 class="display-6 fw-bold mb-2">Candidatures reçues sur mes offres</h1>
+        <p class="text-secondary mb-0">Consultez les candidatures déposées sur vos offres, mettez à jour leur statut et planifiez les entretiens.</p>
+    </header>
 
-<div class="portal-card overflow-hidden">
-    @if (!Model.Any())
-    {
-        <div class="p-5 text-center text-secondary">Aucune candidature reçue sur vos offres.</div>
-    }
-    else
-    {
-        <div class="list-group list-group-flush">
+    <section class="recruiter-applications-list" aria-label="Candidatures reçues">
+        @if (Model.Count == 0)
+        {
+            <div class="recruiter-applications-empty">
+                <i class="bi bi-inbox" aria-hidden="true"></i>
+                <h2>Aucune candidature reçue pour le moment</h2>
+                <p>Quand un candidat postulera à l’une de vos offres, sa candidature apparaîtra ici.</p>
+                <a asp-controller="Offres" asp-action="MesOffres" class="btn btn-outline-primary rounded-3">Voir mes offres</a>
+            </div>
+        }
+        else
+        {
             @foreach (var item in Model)
             {
-                <div class="list-group-item p-4">
-                    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-2">
-                        <div>
-                            <h2 class="h6 fw-bold mb-0">@item.CandidatNomComplet <span class="text-secondary fw-normal small">(@item.CandidatEmail)</span></h2>
-                            <small class="text-secondary">Offre : <strong>@item.OffreTitre</strong> · @item.DateDepot.ToString("dd/MM/yyyy")</small>
+                <article class="recruiter-application-card">
+                    <div class="recruiter-application-top">
+                        <div class="recruiter-application-identity">
+                            <span class="recruiter-candidate-avatar" aria-hidden="true"><i class="bi bi-person"></i></span>
+                            <div class="min-w-0">
+                                <h2>@(string.IsNullOrWhiteSpace(item.CandidatNomComplet) ? "Candidat" : item.CandidatNomComplet)</h2>
+                                <p class="recruiter-application-meta">Offre : <strong>@item.OffreTitre</strong><span aria-hidden="true"> · </span><a href="mailto:@item.CandidatEmail">@item.CandidatEmail</a></p>
+                                <p class="recruiter-application-date">Candidature reçue le @item.DateDepot.ToString("dd/MM/yyyy à HH:mm")</p>
+                            </div>
                         </div>
-                        <div class="d-flex flex-wrap align-items-center gap-2">
-                            <form asp-action="ChangerStatut" asp-route-id="@item.Id" method="post" class="d-flex gap-2 m-0">
+
+                        <div class="recruiter-application-actions">
+                            <form asp-action="ChangerStatut" asp-route-id="@item.Id" method="post" class="recruiter-status-form">
                                 @Html.AntiForgeryToken()
-                                <select name="statut" class="form-select form-select-sm rounded-3">
-                                    @foreach (StatutCandidature st in Enum.GetValues(typeof(StatutCandidature)))
+                                <label class="visually-hidden" for="statut-@item.Id">Statut de @item.CandidatNomComplet</label>
+                                <select id="statut-@item.Id" name="statut" class="form-select">
+                                    @foreach (StatutCandidature statut in Enum.GetValues(typeof(StatutCandidature)))
                                     {
-                                        <option value="@st" selected="@(item.Statut == st)">@st.Libelle()</option>
+                                        <option value="@statut" selected="@(item.Statut == statut)">@statut.Libelle()</option>
                                     }
                                 </select>
-                                <button type="submit" class="btn btn-outline-primary btn-sm rounded-3">Valider</button>
+                                <button type="submit" class="btn btn-outline-primary">Valider</button>
                             </form>
-
-                            <a asp-action="TelechargerCv" asp-route-id="@item.Id" class="btn btn-outline-secondary btn-sm rounded-3">
-                                <i class="bi bi-download me-1"></i>CV PDF
-                            </a>
-
-                            <a asp-controller="Entretiens" asp-action="Planifier" asp-route-candidatureId="@item.Id" class="btn btn-primary portal-btn-primary btn-sm px-3 d-flex align-items-center">
-                                Planifier entretien
-                            </a>
+                            <a asp-action="TelechargerCv" asp-route-id="@item.Id" class="btn btn-outline-secondary recruiter-action-button"><i class="bi bi-download" aria-hidden="true"></i>CV PDF</a>
+                            <a asp-controller="Entretiens" asp-action="Planifier" asp-route-candidatureId="@item.Id" class="btn btn-primary portal-btn-primary recruiter-action-button"><i class="bi bi-calendar2-plus" aria-hidden="true"></i>Planifier entretien</a>
                         </div>
                     </div>
-                    <p class="small text-secondary mb-0">@item.LettreMotivation</p>
-                </div>
+
+                    <div class="recruiter-application-message">
+                        <span class="fw-semibold">Message du candidat</span>
+                        @if (string.IsNullOrWhiteSpace(item.LettreMotivation))
+                        {
+                            <p class="text-secondary mb-0 mt-1">Aucun message joint à cette candidature.</p>
+                        }
+                        else
+                        {
+                            <p class="mb-0 mt-1">@item.LettreMotivation</p>
+                        }
+                    </div>
+                </article>
             }
-        </div>
-    }
-</div>
+        }
+    </section>
+</section>

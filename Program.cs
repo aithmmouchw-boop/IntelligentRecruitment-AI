@@ -11,6 +11,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Logging.ClearProviders();
 builder.Logging.AddConsole();
 builder.Logging.AddDebug();
+builder.Logging.AddFilter("System.Net.Http.HttpClient.JoobleApi", LogLevel.Warning);
 
 // 1. Base de données MySQL/MariaDB via EF Core (base recrutement_db)
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
@@ -56,6 +57,9 @@ builder.Services.AddScoped<ICandidatureService, CandidatureService>();
 builder.Services.AddScoped<IEntretienService, EntretienService>();
 builder.Services.AddScoped<IAdminService, AdminService>();
 builder.Services.AddScoped<ITechnicienService, TechnicienService>();
+builder.Services.AddMemoryCache();
+builder.Services.AddHttpClient("JoobleApi");
+builder.Services.AddScoped<IJoobleApiService, JoobleApiService>();
 
 // 4. Contrôleurs et vues MVC
 builder.Services.AddControllersWithViews();

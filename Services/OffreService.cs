@@ -198,6 +198,18 @@ public class OffreService : IOffreService
     {
         var lieu = await _context.LieuxReference.SingleAsync(l => l.Id == model.LieuReferenceId);
         var competences = await _context.Competences.Where(c => model.CompetenceIds.Contains(c.Id)).ToListAsync();
+        foreach (var nomBrut in model.NouvellesCompetences)
+        {
+            var nom = nomBrut?.Trim();
+            if (string.IsNullOrWhiteSpace(nom) || nom.Length > 100) continue;
+            var competence = await _context.Competences.FirstOrDefaultAsync(c => c.Nom.ToLower() == nom.ToLower());
+            if (competence == null)
+            {
+                competence = new Competence { Nom = nom };
+                _context.Competences.Add(competence);
+            }
+            if (competences.All(c => c.Nom.ToLower() != competence.Nom.ToLower())) competences.Add(competence);
+        }
         var offre = new OffreEmploi
         {
             Titre = model.Titre.Trim(),

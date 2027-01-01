@@ -39,4 +39,11 @@ public class RegisterViewModel
     [Range(typeof(bool), "true", "true", ErrorMessage = "Vous devez accepter la politique de confidentialité RGPD.")]
     [Display(Name = "Consentement RGPD")]
     public bool ConsentementRgpd { get; set; }
+
+    [Display(Name = "Afficher mon profil dans la communauté candidat")]
+    public bool ProfilVisible { get; set; }
+
+    [StringLength(160, ErrorMessage = "L'accroche ne peut pas dépasser 160 caractères.")]
+    [Display(Name = "Courte présentation (facultative)")]
+    public string AccrocheProfil { get; set; } = string.Empty;
 }

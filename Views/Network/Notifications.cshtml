@@ -1,0 +1,21 @@
+@model NotificationsViewModel
+@{ ViewData["Title"] = "Notifications"; }
+<div class="mb-4"><p class="font-mono-label text-primary mb-1">ACTUALITÉS</p><h1 class="h2 fw-bold mb-1">Notifications</h1><p class="text-secondary mb-0">Invitations, publications de vos connexions et offres récentes.</p></div>
+<div class="row g-3">
+    <div class="col-12 col-lg-6"><section class="portal-card p-3 p-sm-4 h-100"><h2 class="h5 fw-bold">Invitations reçues <span class="badge text-bg-primary">@Model.DemandesRecues.Count</span></h2>
+        @if (Model.DemandesRecues.Count == 0) { <p class="small text-secondary mb-0">Aucune invitation en attente.</p> }
+        else { @foreach (var request in Model.DemandesRecues) { <div class="border-top mt-3 pt-3"><strong>@request.NomComplet</strong><p class="small text-secondary mb-2">@request.Accroche</p><div class="d-flex gap-2"><form asp-action="Repondre" method="post">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@request.Id" /><input type="hidden" name="accepter" value="true" /><button class="btn btn-primary portal-btn-primary btn-sm rounded-pill">Accepter</button></form><form asp-action="Repondre" method="post">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@request.Id" /><input type="hidden" name="accepter" value="false" /><button class="btn btn-outline-secondary btn-sm rounded-pill">Ignorer</button></form></div></div> } }
+    </section></div>
+    <div class="col-12 col-lg-6"><section class="portal-card p-3 p-sm-4 h-100"><h2 class="h5 fw-bold">Messages non lus <span class="badge text-bg-primary">@Model.MessagesNonLus.Sum(message => message.NonLus)</span></h2>
+        @if (Model.MessagesNonLus.Count == 0) { <p class="small text-secondary mb-0">Aucun message non lu.</p> }
+        else { @foreach (var message in Model.MessagesNonLus) { <a asp-action="Conversation" asp-route-userId="@message.UserId" class="d-block border-top mt-3 pt-3 text-decoration-none"><strong>@message.NomComplet</strong><p class="small text-secondary text-truncate mb-0">@message.DernierMessage</p></a> } }
+    </section></div>
+    <div class="col-12 col-lg-6"><section class="portal-card p-3 p-sm-4 h-100"><h2 class="h5 fw-bold">Nouvelles publications</h2>
+        @if (Model.PublicationsConnexions.Count == 0) { <p class="small text-secondary mb-0">Aucune nouvelle publication de vos connexions.</p> }
+        else { @foreach (var publication in Model.PublicationsConnexions) { <a href="@publication.Lien" class="d-block border-top mt-3 pt-3 text-decoration-none"><strong>@publication.NomActeur</strong><span class="small text-secondary"> a publié · @publication.Date.ToLocalTime().ToString("dd/MM HH:mm")</span><p class="small text-body text-truncate mb-0">@publication.Texte</p></a> } }
+    </section></div>
+    <div class="col-12 col-lg-6"><section class="portal-card p-3 p-sm-4 h-100"><h2 class="h5 fw-bold">Offres récemment publiées</h2>
+        @if (Model.OffresRecentes.Count == 0) { <p class="small text-secondary mb-0">Aucune offre ouverte récente.</p> }
+        else { @foreach (var offer in Model.OffresRecentes) { <a href="@offer.Lien" class="d-block border-top mt-3 pt-3 text-decoration-none"><strong>@offer.Titre</strong><span class="small text-secondary"> · @offer.NomActeur · @offer.Texte</span><div class="small text-secondary">@offer.Date.ToLocalTime().ToString("dd/MM/yyyy")</div></a> } }
+    </section></div>
+</div>

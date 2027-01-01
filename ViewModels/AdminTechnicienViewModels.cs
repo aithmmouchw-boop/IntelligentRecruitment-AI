@@ -6,9 +6,11 @@ namespace Recrutement.Web.ViewModels;
 public class AdminDashboardViewModel
 {
     public int TotalUtilisateurs { get; set; }
+    public int UtilisateursActifs { get; set; }
     public int TotalOffres { get; set; }
     public int OffresOuvertes { get; set; }
     public int TotalCandidatures { get; set; }
+    public int TotalEvenementsAudit { get; set; }
 }
 
 public class UtilisateurRoleViewModel

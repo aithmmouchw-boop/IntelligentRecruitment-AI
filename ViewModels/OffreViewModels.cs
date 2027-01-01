@@ -30,6 +30,7 @@ public class OffreCreateViewModel
 
     [Display(Name = "Compétences recherchées")]
     public List<int> CompetenceIds { get; set; } = new();
+    public List<string> NouvellesCompetences { get; set; } = new();
 
     [Required]
     [EnumDataType(typeof(TypeContrat), ErrorMessage = "Type de contrat invalide.")]

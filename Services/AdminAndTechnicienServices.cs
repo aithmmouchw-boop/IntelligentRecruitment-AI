@@ -39,12 +39,15 @@ public class AdminService : IAdminService
 
     public async Task<AdminDashboardViewModel> GetDashboardAsync()
     {
+        var maintenant = DateTimeOffset.UtcNow;
         return new AdminDashboardViewModel
         {
             TotalUtilisateurs = await _userManager.Users.CountAsync(),
+            UtilisateursActifs = await _userManager.Users.CountAsync(u => !u.LockoutEnd.HasValue || u.LockoutEnd <= maintenant),
             TotalOffres = await _context.OffresEmploi.CountAsync(),
             OffresOuvertes = await _context.OffresEmploi.CountAsync(o => o.EstOuverte),
-            TotalCandidatures = await _context.Candidatures.CountAsync()
+            TotalCandidatures = await _context.Candidatures.CountAsync(),
+            TotalEvenementsAudit = await _context.JournauxSysteme.CountAsync()
         };
     }
 

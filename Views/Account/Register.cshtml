@@ -20,7 +20,7 @@
 
             <div class="mb-3">
                 <label asp-for="RoleChoisi" class="form-label small fw-semibold"></label>
-                <select asp-for="RoleChoisi" class="form-select portal-input">
+                <select asp-for="RoleChoisi" id="roleChoisi" class="form-select portal-input">
                     <option value="@Roles.Candidat">Candidat</option>
                     <option value="@Roles.Recruteur">Recruteur</option>
                 </select>
@@ -67,6 +67,14 @@
                 <span asp-validation-for="ConsentementRgpd" class="text-danger small d-block"></span>
             </div>
 
+            <div id="candidateVisibilityOptions" class="border rounded-4 p-3 mb-4 bg-light">
+                <div class="form-check">
+                    <input asp-for="ProfilVisible" class="form-check-input" />
+                    <label asp-for="ProfilVisible" class="form-check-label small fw-semibold"></label>
+                </div>
+                <p class="small text-secondary mb-0">Cette option est facultative et désactivée par défaut. Si vous l’activez, votre prénom et votre nom seront visibles dans la communauté candidat. Votre e-mail et votre CV resteront privés.</p>
+            </div>
+
             <button type="submit" class="btn btn-primary portal-btn-primary w-100 mb-3">Créer mon compte</button>
             <div class="text-center small text-secondary">
                 Déjà inscrit ? <a asp-action="Login" class="fw-semibold text-decoration-none">Se connecter</a>
@@ -74,3 +82,23 @@
         </form>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        (() => {
+            const role = document.getElementById('roleChoisi');
+            const options = document.getElementById('candidateVisibilityOptions');
+            if (!role || !options) return;
+            const refreshVisibility = () => {
+                const isCandidate = role.value === '@Roles.Candidat';
+                options.hidden = !isCandidate;
+                if (!isCandidate) {
+                    const checkbox = options.querySelector('input[type="checkbox"]');
+                    if (checkbox) checkbox.checked = false;
+                }
+            };
+            role.addEventListener('change', refreshVisibility);
+            refreshVisibility();
+        })();
+    </script>
+}

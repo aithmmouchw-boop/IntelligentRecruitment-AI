@@ -79,6 +79,14 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ2FuZGlkYXR1cmVzXFJlY3J1dGV1ci5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Users/waith/Downloads/portail-de-recrutement-final/portail-de-recrutement/Recrutement.Web/Views/Candidatures/TableauDeBordRecruteur.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ2FuZGlkYXR1cmVzXFRhYmxlYXVEZUJvcmRSZWNydXRldXIuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/waith/Downloads/portail-de-recrutement-final/portail-de-recrutement/Recrutement.Web/Views/Candidat/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ2FuZGlkYXRcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/waith/Downloads/portail-de-recrutement-final/portail-de-recrutement/Recrutement.Web/Views/Entretiens/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRW50cmV0aWVuc1xJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
@@ -93,6 +101,26 @@ build_metadata.AdditionalFiles.CssScope =
 
 [C:/Users/waith/Downloads/portail-de-recrutement-final/portail-de-recrutement/Recrutement.Web/Views/Home/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/waith/Downloads/portail-de-recrutement-final/portail-de-recrutement/Recrutement.Web/Views/Network/Conversation.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTmV0d29ya1xDb252ZXJzYXRpb24uY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/waith/Downloads/portail-de-recrutement-final/portail-de-recrutement/Recrutement.Web/Views/Network/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTmV0d29ya1xJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/waith/Downloads/portail-de-recrutement-final/portail-de-recrutement/Recrutement.Web/Views/Network/Messages.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTmV0d29ya1xNZXNzYWdlcy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/waith/Downloads/portail-de-recrutement-final/portail-de-recrutement/Recrutement.Web/Views/Network/Notifications.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTmV0d29ya1xOb3RpZmljYXRpb25zLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/waith/Downloads/portail-de-recrutement-final/portail-de-recrutement/Recrutement.Web/Views/Network/Profil.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTmV0d29ya1xQcm9maWwuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/waith/Downloads/portail-de-recrutement-final/portail-de-recrutement/Recrutement.Web/Views/Offres/Create.cshtml]

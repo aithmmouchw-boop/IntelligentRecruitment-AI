@@ -46,7 +46,7 @@ namespace Recrutement.Web.Data.Migrations
                         .IsUnique()
                         .HasDatabaseName("RoleNameIndex");
 
-                    b.ToTable("AspNetRoles", (string)null);
+                    b.ToTable("roles", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -72,7 +72,7 @@ namespace Recrutement.Web.Data.Migrations
 
                     b.HasIndex("RoleId");
 
-                    b.ToTable("AspNetRoleClaims", (string)null);
+                    b.ToTable("roles_revendications", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
@@ -98,7 +98,7 @@ namespace Recrutement.Web.Data.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("AspNetUserClaims", (string)null);
+                    b.ToTable("utilisateurs_revendications", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
@@ -123,7 +123,7 @@ namespace Recrutement.Web.Data.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("AspNetUserLogins", (string)null);
+                    b.ToTable("utilisateurs_connexions", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<string>", b =>
@@ -140,7 +140,7 @@ namespace Recrutement.Web.Data.Migrations
 
                     b.HasIndex("RoleId");
 
-                    b.ToTable("AspNetUserRoles", (string)null);
+                    b.ToTable("utilisateurs_roles", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
@@ -162,7 +162,7 @@ namespace Recrutement.Web.Data.Migrations
 
                     b.HasKey("UserId", "LoginProvider", "Name");
 
-                    b.ToTable("AspNetUserTokens", (string)null);
+                    b.ToTable("utilisateurs_jetons", (string)null);
                 });
 
             modelBuilder.Entity("OffresEmploiCompetences", b =>
@@ -177,7 +177,7 @@ namespace Recrutement.Web.Data.Migrations
 
                     b.HasIndex("CompetenceId");
 
-                    b.ToTable("OffresEmploiCompetences", (string)null);
+                    b.ToTable("offres_emploi_competences", (string)null);
                 });
 
             modelBuilder.Entity("Recrutement.Web.Models.ApplicationUser", b =>
@@ -189,6 +189,11 @@ namespace Recrutement.Web.Data.Migrations
                     b.Property<int>("AccessFailedCount")
                         .HasColumnType("int");
 
+                    b.Property<string>("AccrocheProfil")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("varchar(160)");
+
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
                         .HasColumnType("longtext");
@@ -196,7 +201,13 @@ namespace Recrutement.Web.Data.Migrations
                     b.Property<bool>("ConsentementRgpd")
                         .HasColumnType("tinyint(1)");
 
+                    b.Property<bool>("ContenuProfilVisible")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<DateTime>("DateInscription")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime?>("DerniereConsultationNotifications")
                         .HasColumnType("datetime(6)");
 
                     b.Property<string>("Email")
@@ -240,6 +251,9 @@ namespace Recrutement.Web.Data.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("varchar(100)");
 
+                    b.Property<bool>("ProfilVisible")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("longtext");
 
@@ -259,7 +273,7 @@ namespace Recrutement.Web.Data.Migrations
                         .IsUnique()
                         .HasDatabaseName("UserNameIndex");
 
-                    b.ToTable("AspNetUsers", (string)null);
+                    b.ToTable("utilisateurs", (string)null);
                 });
 
             modelBuilder.Entity("Recrutement.Web.Models.Candidature", b =>
@@ -308,7 +322,7 @@ namespace Recrutement.Web.Data.Migrations
                     b.HasIndex("OffreEmploiId", "CandidatId")
                         .IsUnique();
 
-                    b.ToTable("Candidatures");
+                    b.ToTable("candidatures", (string)null);
                 });
 
             modelBuilder.Entity("Recrutement.Web.Models.Competence", b =>
@@ -329,7 +343,73 @@ namespace Recrutement.Web.Data.Migrations
                     b.HasIndex("Nom")
                         .IsUnique();
 
-                    b.ToTable("Competences");
+                    b.ToTable("competences", (string)null);
+                });
+
+            modelBuilder.Entity("Recrutement.Web.Models.CompetenceProfil", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CandidatId")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)");
+
+                    b.Property<int>("Niveau")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Nom")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CandidatId", "Nom")
+                        .IsUnique();
+
+                    b.ToTable("competences_profil", (string)null);
+                });
+
+            modelBuilder.Entity("Recrutement.Web.Models.DemandeConnexion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("DateDemande")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime?>("DateReponse")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("DestinataireId")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)");
+
+                    b.Property<string>("ExpediteurId")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)");
+
+                    b.Property<int>("Statut")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DestinataireId");
+
+                    b.HasIndex("ExpediteurId", "DestinataireId")
+                        .IsUnique();
+
+                    b.ToTable("demandes_connexion", (string)null);
                 });
 
             modelBuilder.Entity("Recrutement.Web.Models.Entretien", b =>
@@ -369,7 +449,97 @@ namespace Recrutement.Web.Data.Migrations
 
                     b.HasIndex("CandidatureId");
 
-                    b.ToTable("Entretiens");
+                    b.ToTable("entretiens", (string)null);
+                });
+
+            modelBuilder.Entity("Recrutement.Web.Models.ExperienceProfessionnelle", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CandidatId")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)");
+
+                    b.Property<DateTime>("DateDebut")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime?>("DateFin")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("varchar(2000)");
+
+                    b.Property<string>("Entreprise")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("varchar(150)");
+
+                    b.Property<string>("Lieu")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)");
+
+                    b.Property<string>("Poste")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("varchar(150)");
+
+                    b.Property<bool>("PosteActuel")
+                        .HasColumnType("tinyint(1)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CandidatId", "DateDebut");
+
+                    b.ToTable("experiences_professionnelles", (string)null);
+                });
+
+            modelBuilder.Entity("Recrutement.Web.Models.FormationCandidat", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CandidatId")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)");
+
+                    b.Property<DateTime>("DateDebut")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime?>("DateFin")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Diplome")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("varchar(150)");
+
+                    b.Property<string>("Domaine")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)");
+
+                    b.Property<string>("Etablissement")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("varchar(150)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CandidatId", "DateDebut");
+
+                    b.ToTable("formations_candidats", (string)null);
                 });
 
             modelBuilder.Entity("Recrutement.Web.Models.JournalSysteme", b =>
@@ -400,7 +570,7 @@ namespace Recrutement.Web.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("JournauxSysteme");
+                    b.ToTable("journaux_systeme", (string)null);
                 });
 
             modelBuilder.Entity("Recrutement.Web.Models.LieuReference", b =>
@@ -421,7 +591,86 @@ namespace Recrutement.Web.Data.Migrations
                     b.HasIndex("Ville")
                         .IsUnique();
 
-                    b.ToTable("LieuxReference");
+                    b.ToTable("lieux_reference", (string)null);
+                });
+
+            modelBuilder.Entity("Recrutement.Web.Models.MessagePrive", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Contenu")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("varchar(2000)");
+
+                    b.Property<DateTime>("DateEnvoi")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("DestinataireId")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)");
+
+                    b.Property<bool>("EstLu")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("ExpediteurId")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DestinataireId", "EstLu");
+
+                    b.HasIndex("ExpediteurId", "DestinataireId", "DateEnvoi");
+
+                    b.ToTable("messages_prives", (string)null);
+                });
+
+            modelBuilder.Entity("Recrutement.Web.Models.NotificationCandidat", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ActeurId")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)");
+
+                    b.Property<DateTime>("DateCreation")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("DestinataireId")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)");
+
+                    b.Property<bool>("EstLue")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<int>("PublicationId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActeurId");
+
+                    b.HasIndex("PublicationId");
+
+                    b.HasIndex("DestinataireId", "EstLue", "DateCreation");
+
+                    b.ToTable("notifications_candidats", (string)null);
                 });
 
             modelBuilder.Entity("Recrutement.Web.Models.OffreEmploi", b =>
@@ -484,7 +733,35 @@ namespace Recrutement.Web.Data.Migrations
 
                     b.HasIndex("RecruteurId");
 
-                    b.ToTable("OffresEmploi");
+                    b.ToTable("offres_emploi", (string)null);
+                });
+
+            modelBuilder.Entity("Recrutement.Web.Models.PublicationCandidat", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CandidatId")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)");
+
+                    b.Property<string>("Contenu")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("varchar(2000)");
+
+                    b.Property<DateTime>("DatePublication")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CandidatId", "DatePublication");
+
+                    b.ToTable("publications_candidats", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -572,6 +849,36 @@ namespace Recrutement.Web.Data.Migrations
                     b.Navigation("OffreEmploi");
                 });
 
+            modelBuilder.Entity("Recrutement.Web.Models.CompetenceProfil", b =>
+                {
+                    b.HasOne("Recrutement.Web.Models.ApplicationUser", "Candidat")
+                        .WithMany("CompetencesProfil")
+                        .HasForeignKey("CandidatId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Candidat");
+                });
+
+            modelBuilder.Entity("Recrutement.Web.Models.DemandeConnexion", b =>
+                {
+                    b.HasOne("Recrutement.Web.Models.ApplicationUser", "Destinataire")
+                        .WithMany("DemandesConnexionRecues")
+                        .HasForeignKey("DestinataireId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Recrutement.Web.Models.ApplicationUser", "Expediteur")
+                        .WithMany("DemandesConnexionEnvoyees")
+                        .HasForeignKey("ExpediteurId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Destinataire");
+
+                    b.Navigation("Expediteur");
+                });
+
             modelBuilder.Entity("Recrutement.Web.Models.Entretien", b =>
                 {
                     b.HasOne("Recrutement.Web.Models.Candidature", "Candidature")
@@ -581,6 +888,74 @@ namespace Recrutement.Web.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Candidature");
+                });
+
+            modelBuilder.Entity("Recrutement.Web.Models.ExperienceProfessionnelle", b =>
+                {
+                    b.HasOne("Recrutement.Web.Models.ApplicationUser", "Candidat")
+                        .WithMany("Experiences")
+                        .HasForeignKey("CandidatId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Candidat");
+                });
+
+            modelBuilder.Entity("Recrutement.Web.Models.FormationCandidat", b =>
+                {
+                    b.HasOne("Recrutement.Web.Models.ApplicationUser", "Candidat")
+                        .WithMany("Formations")
+                        .HasForeignKey("CandidatId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Candidat");
+                });
+
+            modelBuilder.Entity("Recrutement.Web.Models.MessagePrive", b =>
+                {
+                    b.HasOne("Recrutement.Web.Models.ApplicationUser", "Destinataire")
+                        .WithMany("MessagesRecus")
+                        .HasForeignKey("DestinataireId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Recrutement.Web.Models.ApplicationUser", "Expediteur")
+                        .WithMany("MessagesEnvoyes")
+                        .HasForeignKey("ExpediteurId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Destinataire");
+
+                    b.Navigation("Expediteur");
+                });
+
+            modelBuilder.Entity("Recrutement.Web.Models.NotificationCandidat", b =>
+                {
+                    b.HasOne("Recrutement.Web.Models.ApplicationUser", "Acteur")
+                        .WithMany("NotificationsDeclenchees")
+                        .HasForeignKey("ActeurId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Recrutement.Web.Models.ApplicationUser", "Destinataire")
+                        .WithMany("NotificationsRecues")
+                        .HasForeignKey("DestinataireId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Recrutement.Web.Models.PublicationCandidat", "Publication")
+                        .WithMany()
+                        .HasForeignKey("PublicationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Acteur");
+
+                    b.Navigation("Destinataire");
+
+                    b.Navigation("Publication");
                 });
 
             modelBuilder.Entity("Recrutement.Web.Models.OffreEmploi", b =>
@@ -601,11 +976,42 @@ namespace Recrutement.Web.Data.Migrations
                     b.Navigation("Recruteur");
                 });
 
+            modelBuilder.Entity("Recrutement.Web.Models.PublicationCandidat", b =>
+                {
+                    b.HasOne("Recrutement.Web.Models.ApplicationUser", "Candidat")
+                        .WithMany("Publications")
+                        .HasForeignKey("CandidatId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Candidat");
+                });
+
             modelBuilder.Entity("Recrutement.Web.Models.ApplicationUser", b =>
                 {
                     b.Navigation("Candidatures");
 
+                    b.Navigation("CompetencesProfil");
+
+                    b.Navigation("DemandesConnexionEnvoyees");
+
+                    b.Navigation("DemandesConnexionRecues");
+
+                    b.Navigation("Experiences");
+
+                    b.Navigation("Formations");
+
+                    b.Navigation("MessagesEnvoyes");
+
+                    b.Navigation("MessagesRecus");
+
+                    b.Navigation("NotificationsDeclenchees");
+
+                    b.Navigation("NotificationsRecues");
+
                     b.Navigation("OffresPubliees");
+
+                    b.Navigation("Publications");
                 });
 
             modelBuilder.Entity("Recrutement.Web.Models.LieuReference", b =>

@@ -12,16 +12,42 @@ public class CandidaturesController : Controller
 {
     private readonly ICandidatureService _candidatureService;
     private readonly IOffreService _offreService;
+    private readonly IEntretienService _entretienService;
     private readonly UserManager<ApplicationUser> _userManager;
 
     public CandidaturesController(
         ICandidatureService candidatureService,
         IOffreService offreService,
+        IEntretienService entretienService,
         UserManager<ApplicationUser> userManager)
     {
         _candidatureService = candidatureService;
         _offreService = offreService;
+        _entretienService = entretienService;
         _userManager = userManager;
+    }
+
+    [Authorize(Roles = Roles.Recruteur)]
+    public async Task<IActionResult> TableauDeBordRecruteur()
+    {
+        var userId = _userManager.GetUserId(User)!;
+        var offres = await _offreService.GetOffresParRecruteurAsync(userId);
+        var candidatures = await _candidatureService.GetCandidaturesRecruteurAsync(userId);
+        var entretiens = await _entretienService.GetEntretiensRecruteurAsync(userId);
+
+        var model = new RecruteurDashboardViewModel
+        {
+            OffresActives = offres.Count(o => o.EstOuverte),
+            OffresPubliees = offres.Count,
+            CandidaturesRecues = candidatures.Count,
+            CandidaturesAExaminer = candidatures.Count(c => c.Statut == StatutCandidature.Recue),
+            EntretiensPlanifies = entretiens.Count(e => e.Statut == StatutEntretien.Planifie && e.DateHeure >= DateTime.Now),
+            CandidatsRetenus = candidatures.Count(c => c.Statut == StatutCandidature.Acceptee),
+            DernieresCandidatures = candidatures.Take(5).ToList(),
+            ProchainsEntretiens = entretiens.Where(e => e.Statut == StatutEntretien.Planifie && e.DateHeure >= DateTime.Now).Take(5).ToList()
+        };
+
+        return View(model);
     }
 
     [Authorize(Roles = Roles.Candidat)]

@@ -140,6 +140,8 @@ public class OffresController : Controller
 
     private async Task ValiderOffreAsync(OffreCreateViewModel model)
     {
+        if (model.NouvellesCompetences.Count > 20 || model.NouvellesCompetences.Any(c => string.IsNullOrWhiteSpace(c) || c.Trim().Length > 100))
+            ModelState.AddModelError(nameof(model.NouvellesCompetences), "Chaque compétence personnalisée doit contenir entre 1 et 100 caractères (20 maximum).");
         if (!Enum.IsDefined(model.TypeContrat))
             ModelState.AddModelError(nameof(model.TypeContrat), "Type de contrat invalide.");
         if (model.DateLimite.Date <= DateTime.Today)

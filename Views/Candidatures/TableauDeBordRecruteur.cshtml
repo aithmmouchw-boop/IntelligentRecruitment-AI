@@ -1,0 +1,56 @@
+@model RecruteurDashboardViewModel
+@{
+    ViewData["Title"] = "Tableau de bord recruteur";
+}
+
+<section class="recruiter-dashboard">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4 mb-lg-5">
+        <div>
+            <p class="font-mono-label text-primary mb-2">Tableau de bord recruteur</p>
+            <h1 class="display-6 fw-bold mb-0">Activité de recrutement</h1>
+        </div>
+        <a asp-controller="Offres" asp-action="Create" class="btn btn-primary portal-btn-primary px-4"><i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Gérer mes offres</a>
+    </div>
+
+    <div class="row g-3 g-xl-4 mb-4 mb-lg-5">
+        <div class="col-12 col-sm-6 col-xl-3"><article class="recruiter-stat-card h-100"><div>Mes offres actives</div><strong>@Model.OffresActives</strong><small>sur @Model.OffresPubliees publiées</small></article></div>
+        <div class="col-12 col-sm-6 col-xl-3"><article class="recruiter-stat-card h-100"><div>Candidatures reçues</div><strong class="text-primary">@Model.CandidaturesRecues</strong><small>@Model.CandidaturesAExaminer à examiner</small></article></div>
+        <div class="col-12 col-sm-6 col-xl-3"><article class="recruiter-stat-card h-100"><div>Entretiens planifiés</div><strong>@Model.EntretiensPlanifies</strong><small>à venir</small></article></div>
+        <div class="col-12 col-sm-6 col-xl-3"><article class="recruiter-stat-card h-100"><div>Candidats retenus</div><strong class="text-success">@Model.CandidatsRetenus</strong><small>candidatures acceptées</small></article></div>
+    </div>
+
+    <div class="row g-3 g-xl-4">
+        <div class="col-12 col-lg-6">
+            <section class="recruiter-dashboard-panel h-100">
+                <div class="d-flex justify-content-between align-items-center gap-3 mb-3"><h2>Dernières candidatures</h2><a asp-controller="Candidatures" asp-action="Recruteur">Tout voir</a></div>
+                @if (Model.DernieresCandidatures.Count == 0)
+                {
+                    <div class="recruiter-dashboard-empty"><i class="bi bi-inbox" aria-hidden="true"></i><p>Aucune candidature reçue pour le moment.</p></div>
+                }
+                else
+                {
+                    @foreach (var candidature in Model.DernieresCandidatures)
+                    {
+                        <article class="recruiter-dashboard-row"><div><strong>@(string.IsNullOrWhiteSpace(candidature.CandidatNomComplet) ? "Candidat" : candidature.CandidatNomComplet)</strong><span>@candidature.OffreTitre</span></div><span class="recruiter-status recruiter-status-@candidature.Statut.ToString().ToLowerInvariant()">@candidature.Statut.Libelle()</span></article>
+                    }
+                }
+            </section>
+        </div>
+        <div class="col-12 col-lg-6">
+            <section class="recruiter-dashboard-panel h-100">
+                <div class="d-flex justify-content-between align-items-center gap-3 mb-3"><h2>Prochains entretiens</h2><a asp-controller="Entretiens" asp-action="Index">Gérer</a></div>
+                @if (Model.ProchainsEntretiens.Count == 0)
+                {
+                    <div class="recruiter-dashboard-empty"><i class="bi bi-calendar2-week" aria-hidden="true"></i><p>Aucun entretien planifié à venir.</p></div>
+                }
+                else
+                {
+                    @foreach (var entretien in Model.ProchainsEntretiens)
+                    {
+                        <article class="recruiter-dashboard-row"><div><strong>@entretien.CandidatNomComplet</strong><span>@entretien.OffreTitre · @entretien.Mode.Libelle()</span></div><time datetime="@entretien.DateHeure.ToString("O")">@entretien.DateHeure.ToString("dd/MM/yyyy HH:mm")</time></article>
+                    }
+                }
+            </section>
+        </div>
+    </div>
+</section>

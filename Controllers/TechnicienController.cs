@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Identity;
 using Recrutement.Web.Models;
 using Recrutement.Web.Services;
 
@@ -9,10 +10,14 @@ namespace Recrutement.Web.Controllers;
 public class TechnicienController : Controller
 {
     private readonly ITechnicienService _technicienService;
+    private readonly UserManager<ApplicationUser> _userManager;
+    private readonly IWebHostEnvironment _environment;
 
-    public TechnicienController(ITechnicienService technicienService)
+    public TechnicienController(ITechnicienService technicienService, UserManager<ApplicationUser> userManager, IWebHostEnvironment environment)
     {
         _technicienService = technicienService;
+        _userManager = userManager;
+        _environment = environment;
     }
 
     public async Task<IActionResult> Index()
@@ -40,6 +45,30 @@ public class TechnicienController : Controller
             User.Identity?.Name ?? "Technicien");
         TempData[succes ? "Success" : "Error"] = message;
         return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> GenererLienLocal(string id)
+    {
+        if (!_environment.IsDevelopment()) return NotFound();
+
+        var user = await _userManager.FindByIdAsync(id);
+        if (user?.Email == null)
+        {
+            TempData["Error"] = "Utilisateur introuvable.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        var code = await _userManager.GeneratePasswordResetTokenAsync(user);
+        var lien = Url.Action("ReinitialiserMotDePasse", "Account", new { email = user.Email, code }, Request.Scheme);
+        if (string.IsNullOrWhiteSpace(lien))
+        {
+            TempData["Error"] = "Impossible de créer le lien local.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        return Redirect(lien);
     }
 
     [HttpPost]

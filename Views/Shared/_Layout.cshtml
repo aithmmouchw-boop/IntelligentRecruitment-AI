@@ -1,3 +1,22 @@
+@inject Recrutement.Web.Data.ApplicationDbContext DbContext
+@inject Microsoft.AspNetCore.Identity.UserManager<Recrutement.Web.Models.ApplicationUser> UserManager
+@using Microsoft.EntityFrameworkCore
+@{
+    var unreadCandidateMessages = 0;
+    var unreadCandidateNotifications = 0;
+    if (User.IsInRole(Recrutement.Web.Models.Roles.Candidat) && User.Identity?.IsAuthenticated == true)
+    {
+        var candidateNavUser = await UserManager.GetUserAsync(User);
+        if (candidateNavUser != null)
+        {
+            unreadCandidateMessages = await DbContext.MessagesPrives.AsNoTracking().CountAsync(message => message.DestinataireId == candidateNavUser.Id && !message.EstLu);
+            var pendingInvitations = await DbContext.DemandesConnexion.AsNoTracking().CountAsync(request => request.DestinataireId == candidateNavUser.Id && request.Statut == Recrutement.Web.Models.StatutDemandeConnexion.EnAttente);
+            var unreadPublicationNotifications = await DbContext.NotificationsCandidats.AsNoTracking().CountAsync(notification => notification.DestinataireId == candidateNavUser.Id && !notification.EstLue);
+            var offersSinceLastCheck = await DbContext.OffresEmploi.AsNoTracking().CountAsync(offer => offer.EstOuverte && offer.DateCreation > (candidateNavUser.DerniereConsultationNotifications ?? candidateNavUser.DateInscription));
+            unreadCandidateNotifications = pendingInvitations + unreadPublicationNotifications + offersSinceLastCheck;
+        }
+    }
+}
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -14,40 +33,62 @@
 <body class="d-flex flex-column min-vh-100">
     <header class="bg-white border-bottom sticky-top">
         <nav class="navbar navbar-expand-lg container py-2">
-            <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-dark" asp-controller="Offres" asp-action="Index">
-                <img src="~/images/logo.svg" alt="Logo Portail" width="32" height="32" />
-                <span>Portail Recrutement</span>
-            </a>
+            @if (User.IsInRole(Roles.Admin))
+            {
+                <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-dark" asp-controller="Admin" asp-action="Index"><img src="~/images/logo.svg" alt="Logo Portail" width="32" height="32" /><span>Portail Recrutement</span></a>
+            }
+            else if (User.IsInRole(Roles.Candidat))
+            {
+                <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-dark" asp-controller="Candidat" asp-action="Index"><img src="~/images/logo.svg" alt="Logo Portail" width="32" height="32" /><span>Portail Recrutement</span></a>
+            }
+            else if (User.IsInRole(Roles.Recruteur))
+            {
+                <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-dark" asp-controller="Candidatures" asp-action="TableauDeBordRecruteur"><img src="~/images/logo.svg" alt="Logo Portail" width="32" height="32" /><span>Portail Recrutement</span></a>
+            }
+            else
+            {
+                <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-dark" asp-controller="Offres" asp-action="Index"><img src="~/images/logo.svg" alt="Logo Portail" width="32" height="32" /><span>Portail Recrutement</span></a>
+            }
 
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
                 <span class="navbar-toggler-icon"></span>
             </button>
 
             <div class="collapse navbar-collapse" id="mainNav">
+                @if (User.IsInRole(Roles.Candidat))
+                {
+                    <form asp-controller="Network" asp-action="Index" method="get" class="candidate-header-search ms-lg-3 me-lg-auto my-2 my-lg-0">
+                        <i class="bi bi-search" aria-hidden="true"></i>
+                        <input name="recherche" class="form-control" placeholder="Rechercher un candidat" aria-label="Rechercher un candidat" />
+                    </form>
+                    <ul class="navbar-nav candidate-primary-nav align-items-lg-stretch mb-2 mb-lg-0 gap-lg-1">
+                        <li class="nav-item"><a class="nav-link" asp-controller="Candidat" asp-action="Index"><i class="bi bi-house-door" aria-hidden="true"></i><span>Tableau de bord</span></a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Offres" asp-action="Index"><i class="bi bi-briefcase" aria-hidden="true"></i><span>Offres</span></a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Candidatures" asp-action="MesCandidatures"><i class="bi bi-file-earmark-check" aria-hidden="true"></i><span>Mes candidatures</span></a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Entretiens" asp-action="MesEntretiens"><i class="bi bi-calendar2-check" aria-hidden="true"></i><span>Entretiens</span></a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Network" asp-action="Index"><i class="bi bi-people" aria-hidden="true"></i><span>Réseau</span></a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Network" asp-action="Messages"><span class="candidate-nav-icon"><i class="bi bi-chat-dots" aria-hidden="true"></i>@if (unreadCandidateMessages > 0) { <span class="candidate-nav-badge" aria-label="@unreadCandidateMessages messages non lus">@(unreadCandidateMessages > 99 ? "99+" : unreadCandidateMessages)</span> }</span><span>Messages</span></a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Network" asp-action="Notifications"><span class="candidate-nav-icon"><i class="bi bi-bell" aria-hidden="true"></i>@if (unreadCandidateNotifications > 0) { <span class="candidate-nav-badge" aria-label="@unreadCandidateNotifications notifications non lues">@(unreadCandidateNotifications > 99 ? "99+" : unreadCandidateNotifications)</span> }</span><span>Notifications</span></a></li>
+                    </ul>
+                }
+                else
+                {
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4 gap-lg-2">
-                    <li class="nav-item">
-                        <a class="nav-link" asp-controller="Offres" asp-action="Index">Offres d'emploi</a>
-                    </li>
-                    @if (User.IsInRole(Roles.Candidat))
+                    @if (!User.IsInRole(Roles.Candidat) && !User.IsInRole(Roles.Admin) && !User.IsInRole(Roles.Recruteur))
                     {
                         <li class="nav-item">
-                            <a class="nav-link" asp-controller="Candidatures" asp-action="MesCandidatures">Mes candidatures</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Entretiens" asp-action="MesEntretiens">Mes entretiens</a>
+                            <a class="nav-link" asp-controller="Offres" asp-action="Index">Offres d'emploi</a>
                         </li>
                     }
                     @if (User.IsInRole(Roles.Recruteur))
                     {
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Offres" asp-action="MesOffres">Mes offres</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Candidatures" asp-action="Recruteur">Candidatures reçues</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Entretiens" asp-action="Index">Entretiens</a>
-                        </li>
+                        var recruiterController = ViewContext.RouteData.Values["controller"]?.ToString();
+                        var recruiterAction = ViewContext.RouteData.Values["action"]?.ToString();
+                        <li class="nav-item"><a class="nav-link @(recruiterController == "Candidatures" && recruiterAction == "TableauDeBordRecruteur" ? "active" : "")" asp-controller="Candidatures" asp-action="TableauDeBordRecruteur">Tableau de bord</a></li>
+                        <li class="nav-item"><a class="nav-link @(recruiterController == "Offres" && recruiterAction == "MesOffres" ? "active" : "")" asp-controller="Offres" asp-action="MesOffres">Mes offres</a></li>
+                        <li class="nav-item"><a class="nav-link @(recruiterController == "Candidatures" && recruiterAction == "Recruteur" ? "active" : "")" asp-controller="Candidatures" asp-action="Recruteur">Candidatures reçues</a></li>
+                        <li class="nav-item"><a class="nav-link @(recruiterController == "Entretiens" ? "active" : "")" asp-controller="Entretiens" asp-action="Index">Entretiens</a></li>
+                        <li class="nav-item"><a class="nav-link @(recruiterController == "Offres" && recruiterAction == "Index" ? "active" : "")" asp-controller="Offres" asp-action="Index">Toutes les offres</a></li>
                     }
                     @if (User.IsInRole(Roles.Technicien))
                     {
@@ -57,17 +98,14 @@
                     }
                     @if (User.IsInRole(Roles.Admin))
                     {
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Admin" asp-action="Index">Administration</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Admin" asp-action="Utilisateurs">Utilisateurs</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Technicien" asp-action="Index">Support &amp; Journaux</a>
-                        </li>
+                        var adminAction = ViewContext.RouteData.Values["action"]?.ToString();
+                        <li class="nav-item"><a class="nav-link @(adminAction == "Index" ? "active" : "")" asp-controller="Admin" asp-action="Index"><i class="bi bi-grid-1x2 me-1" aria-hidden="true"></i>Tableau de bord</a></li>
+                        <li class="nav-item"><a class="nav-link @(adminAction == "Utilisateurs" || adminAction == "CreerInterne" ? "active" : "")" asp-controller="Admin" asp-action="Utilisateurs"><i class="bi bi-people me-1" aria-hidden="true"></i>Utilisateurs &amp; Rôles</a></li>
+                        <li class="nav-item"><a class="nav-link @(adminAction == "Offres" ? "active" : "")" asp-controller="Admin" asp-action="Offres"><i class="bi bi-briefcase me-1" aria-hidden="true"></i>Offres</a></li>
+                        <li class="nav-item"><a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Technicien" ? "active" : "")" asp-controller="Technicien" asp-action="Index"><i class="bi bi-database-gear me-1" aria-hidden="true"></i>Console Technicien</a></li>
                     }
                 </ul>
+                }
 
                 <div class="d-flex align-items-center gap-2">
                     @if (User.Identity?.IsAuthenticated == true)
@@ -75,7 +113,21 @@
                         <div class="dropdown">
                             <button class="btn btn-outline-secondary btn-sm rounded-3 dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown">
                                 <span class="badge rounded-2 bg-primary">@(User.Identity.Name?.Substring(0, 1).ToUpper())</span>
-                                <span>@User.Identity.Name</span>
+                                @if (User.IsInRole(Roles.Candidat))
+                                {
+                                    <span>Moi</span>
+                                }
+                                else
+                                {
+                                    @if (User.IsInRole(Roles.Admin))
+                                    {
+                                        <span class="text-start"><span class="d-block">@User.Identity.Name</span><small class="font-mono-label text-primary">ADMIN</small></span>
+                                    }
+                                    else
+                                    {
+                                        <span>@User.Identity.Name</span>
+                                    }
+                                }
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end rounded-4 shadow-sm">
                                 <li>

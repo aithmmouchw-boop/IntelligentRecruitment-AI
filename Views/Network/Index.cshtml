@@ -1,0 +1,36 @@
+@model NetworkIndexViewModel
+@{ ViewData["Title"] = "Mon réseau"; }
+<div class="mb-4"><p class="font-mono-label text-primary mb-1">COMMUNAUTÉ CANDIDAT</p><h1 class="h2 fw-bold mb-1">Mon réseau</h1><p class="text-secondary mb-0">Recherchez les candidats inscrits et découvrez les profils partagés.</p></div>
+<div class="row g-4">
+    <aside class="col-12 col-lg-4">
+        <section class="portal-card p-3 p-sm-4 mb-3"><h2 class="h5 fw-bold">Invitations reçues <span class="badge rounded-pill text-bg-primary">@Model.DemandesRecues.Count</span></h2>
+            @if (Model.DemandesRecues.Count == 0) { <p class="small text-secondary mb-0">Aucune nouvelle invitation.</p> }
+            else { @foreach (var request in Model.DemandesRecues) { <div class="border-top pt-3 mt-3"><div class="fw-semibold">@request.NomComplet</div>@if (!string.IsNullOrWhiteSpace(request.Accroche)) { <p class="small text-secondary mb-2">@request.Accroche</p> }<div class="d-flex gap-2"><form asp-action="Repondre" method="post">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@request.Id" /><input type="hidden" name="accepter" value="true" /><button class="btn btn-primary portal-btn-primary btn-sm rounded-pill">Accepter</button></form><form asp-action="Repondre" method="post">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@request.Id" /><input type="hidden" name="accepter" value="false" /><button class="btn btn-outline-secondary btn-sm rounded-pill">Ignorer</button></form></div></div> } }
+        </section>
+        <section class="portal-card p-3 p-sm-4"><h2 class="h5 fw-bold">Mes connexions <span class="badge rounded-pill text-bg-light">@Model.Connexions.Count</span></h2>
+            @if (Model.Connexions.Count == 0) { <p class="small text-secondary mb-0">Les invitations acceptées apparaîtront ici.</p> }
+            else { <div class="list-group list-group-flush">@foreach (var connection in Model.Connexions) { <a class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2" asp-action="Conversation" asp-route-userId="@connection.UserId"><span><span class="fw-semibold d-block">@connection.NomComplet</span><span class="small text-secondary">@connection.Accroche</span></span><i class="bi bi-chat-dots text-primary" aria-hidden="true"></i></a> }</div> }
+        </section>
+    </aside>
+    <section class="col-12 col-lg-8" aria-labelledby="discover-title">
+        <div class="d-flex flex-column flex-sm-row align-items-sm-end justify-content-between gap-3 mb-3"><div><h2 id="discover-title" class="h4 fw-bold mb-0">Rechercher un candidat</h2><p class="small text-secondary mb-0">Les noms des candidats inscrits sont recherchables. Les détails privés restent protégés.</p></div><form asp-action="Index" method="get" class="d-flex gap-2 w-100" style="max-width:420px"><label class="visually-hidden" for="candidate-search">Rechercher un candidat</label><input id="candidate-search" name="recherche" value="@Model.Recherche" class="form-control portal-input" placeholder="Prénom ou nom" /><button class="btn btn-outline-primary rounded-3" type="submit" aria-label="Rechercher"><i class="bi bi-search" aria-hidden="true"></i></button></form></div>
+        @if (Model.Candidats.Count == 0) { <div class="portal-card p-5 text-center"><i class="bi bi-people fs-1 text-primary" aria-hidden="true"></i><h3 class="h5 fw-bold mt-3">Aucun candidat correspondant</h3><p class="text-secondary mb-0">Vérifie l’orthographe ou essaie une partie du prénom ou du nom.</p></div> }
+        else { <div class="row g-3">@foreach (var candidate in Model.Candidats) { <div class="col-12 col-md-6"><article class="portal-card p-3 p-sm-4 h-100 d-flex flex-column"><div class="d-flex gap-3 align-items-center mb-3"><div class="candidate-avatar" aria-hidden="true">@candidate.Prenom[..1]@candidate.Nom[..1]</div><div class="min-w-0"><h3 class="h6 fw-bold mb-1 text-truncate">@candidate.Prenom @candidate.Nom</h3><p class="small text-secondary mb-0">Membre depuis @candidate.DateInscription.ToLocalTime().ToString("dd/MM/yyyy")</p></div></div>
+            @if (candidate.ProfilVisible)
+            {
+                <p class="small text-secondary flex-grow-1">@(string.IsNullOrWhiteSpace(candidate.AccrocheProfil) ? "Ce candidat n’a pas ajouté de présentation." : candidate.AccrocheProfil)</p>
+                <div class="d-flex gap-2 flex-wrap"><a asp-action="Profil" asp-route-userId="@candidate.UserId" class="btn btn-light border btn-sm rounded-pill">Voir le profil</a>
+                    @if (candidate.Relation == "Aucune") { <form asp-action="Connect" method="post">@Html.AntiForgeryToken()<input type="hidden" name="userId" value="@candidate.UserId" /><button type="submit" class="btn btn-outline-primary btn-sm rounded-pill"><i class="bi bi-person-plus me-1" aria-hidden="true"></i>Se connecter</button></form><button class="btn btn-outline-secondary btn-sm rounded-pill" disabled><i class="bi bi-chat-dots me-1" aria-hidden="true"></i>Message</button> }
+                    else if (candidate.Relation == "Envoyee") { <button class="btn btn-outline-secondary btn-sm rounded-pill" disabled>Invitation envoyée</button> }
+                    else if (candidate.Relation == "Recue") { var request = Model.DemandesRecues.FirstOrDefault(item => item.UserId == candidate.UserId); if (request != null) { <form asp-action="Repondre" method="post">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@request.Id" /><input type="hidden" name="accepter" value="true" /><button type="submit" class="btn btn-primary portal-btn-primary btn-sm rounded-pill">Accepter</button></form> } }
+                    else { <span class="btn btn-primary portal-btn-primary btn-sm rounded-pill disabled">Connecté</span><a asp-action="Conversation" asp-route-userId="@candidate.UserId" class="btn btn-outline-secondary btn-sm rounded-pill"><i class="bi bi-chat-dots me-1" aria-hidden="true"></i>Message</a> }
+                </div>
+            }
+            else
+            {
+                <p class="small text-secondary flex-grow-1">Ce candidat a un compte sur le portail. Son profil détaillé n’est pas partagé.</p>
+                <span class="badge rounded-pill text-bg-light align-self-start"><i class="bi bi-lock me-1" aria-hidden="true"></i>Profil non partagé</span>
+            }
+        </article></div> }</div> }
+    </section>
+</div>
