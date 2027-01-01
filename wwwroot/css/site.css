@@ -243,6 +243,57 @@ body {
 .recruiter-applications-empty h2 { color: var(--portal-navy); font-size: 1.2rem; }
 .recruiter-applications-empty p { max-width: 34rem; }
 
+.technician-console-page { padding: .1rem 0 1.5rem; }
+.technician-console-page [hidden] { display: none !important; }
+.technician-console-heading { align-items: flex-start; display: flex; gap: 1.5rem; justify-content: space-between; margin: .3rem 0 2rem; }
+.technician-console-heading h1 { color: var(--portal-navy); font-size: clamp(1.9rem, 3vw, 2.7rem); font-weight: 700; letter-spacing: -.035em; margin: 0 0 .45rem; }
+.technician-console-heading > div > p:last-child { color: var(--portal-secondary); font-size: 1rem; line-height: 1.55; margin: 0; max-width: 75rem; }
+.technician-privacy { align-items: center; background: #eff6ff; border: 1px solid #bfd7fb; border-radius: 15px; color: var(--portal-primary); display: inline-flex; flex: 0 0 17rem; font-weight: 600; gap: .6rem; line-height: 1.35; padding: .7rem .9rem; }
+.technician-privacy i { font-size: 1.15rem; }
+.technician-console-tabs { align-items: center; background: #fff; border: 1px solid #dce5f1; border-radius: 22px; display: flex; gap: .3rem; margin: 0 0 2rem; max-width: 100%; overflow-x: auto; padding: .4rem; width: fit-content; }
+.technician-console-tabs a { align-items: center; border-radius: 14px; color: var(--portal-secondary); display: inline-flex; font-weight: 600; gap: .6rem; min-height: 46px; padding: .65rem 1rem; text-decoration: none; white-space: nowrap; }
+.technician-console-tabs a:hover { background: #eff6ff; color: var(--portal-primary); }
+.technician-console-tabs a.active { background: var(--portal-navy); color: #fff; }
+.technician-console-section { scroll-margin-top: 6rem; }
+.technician-console-card,.technician-console-panel { background: #fff; border: 1px solid #dce5f1; border-radius: 23px; box-shadow: 0 2px 5px rgba(10,35,66,.04); }
+.technician-console-card { display: flex; flex-direction: column; min-height: 260px; padding: 1.55rem; }
+.tech-card-icon { align-items: center; border-radius: 15px; display: inline-flex; font-size: 1.45rem; height: 3rem; justify-content: center; margin-bottom: 1.05rem; width: 3rem; }
+.tech-card-icon-green { background: #eafbf4; color: #008b62; }
+.tech-card-icon-blue { background: #edf5ff; color: #0759b5; }
+.tech-card-icon-navy { background: #f0f4f8; color: var(--portal-navy); }
+.technician-console-card h2 { color: var(--portal-navy); font-size: 1.15rem; font-weight: 650; margin-bottom: .65rem; }
+.technician-console-card p { color: var(--portal-secondary); line-height: 1.55; margin-bottom: 1rem; }
+.tech-card-footer { align-items: center; border-top: 1px solid #edf1f6; color: var(--portal-secondary); display: flex; justify-content: space-between; margin-top: auto; padding-top: .75rem; }
+.tech-card-footer strong { text-align: right; }
+.technician-console-panel { padding: 1.35rem 1.5rem; }
+.tech-panel-heading { align-items: center; display: flex; flex-wrap: wrap; gap: .8rem; justify-content: space-between; margin-bottom: 1rem; }
+.tech-panel-heading h2,.tech-panel-heading h3 { color: var(--portal-navy); font-size: 1.2rem; font-weight: 650; margin: 0; }
+.tech-panel-heading > div > p:not(.font-mono-label) { color: var(--portal-secondary); font-size: .92rem; margin: .35rem 0 0; }
+.tech-log-list { max-height: 28rem; overflow-y: auto; }
+.tech-log-row { border-bottom: 1px solid #edf1f6; padding: .8rem .1rem; }
+.tech-log-row:last-child { border-bottom: 0; }
+.tech-log-row time { font-size: .82rem; }
+.tech-log-row p { color: var(--portal-secondary); margin: .45rem 0 0; overflow-wrap: anywhere; }
+.tech-account-row { align-items: center; border-bottom: 1px solid #edf1f6; display: flex; flex-wrap: wrap; gap: .8rem 1rem; justify-content: space-between; padding: 1rem 0; }
+.tech-account-row:last-child { border-bottom: 0; }
+.tech-account-details { align-items: center; display: flex; flex-wrap: wrap; gap: .65rem .8rem; }
+.tech-account-avatar { align-items: center; background: #eff6ff; border-radius: 50%; color: var(--portal-primary); display: inline-flex; flex: 0 0 2.7rem; height: 2.7rem; justify-content: center; }
+.tech-account-details h3 { color: var(--portal-navy); font-size: .96rem; font-weight: 650; margin: 0 0 .1rem; }
+.tech-account-details p { color: var(--portal-secondary); font-size: .85rem; margin: 0; overflow-wrap: anywhere; }
+.tech-empty-state { align-items: center; color: var(--portal-secondary); display: flex; flex-direction: column; min-height: 170px; justify-content: center; text-align: center; }
+.tech-empty-state i { color: #91a9c8; font-size: 1.8rem; margin-bottom: .5rem; }
+.tech-empty-state strong { color: var(--portal-navy); }
+.tech-empty-state span { font-size: .9rem; }
+
+@media (max-width: 767.98px) {
+  .technician-console-heading { flex-direction: column; }
+  .technician-privacy { flex-basis: auto; }
+  .technician-console-tabs { border-radius: 16px; width: 100%; }
+  .technician-console-tabs a { font-size: .85rem; padding-inline: .75rem; }
+  .technician-console-card { min-height: 230px; }
+  .technician-console-panel { border-radius: 18px; padding: 1rem; }
+}
+
 @media (max-width: 575.98px) {
   .recruiter-dashboard-panel { border-radius: 18px; padding: 1rem; }
   .recruiter-dashboard-row { align-items: flex-start; flex-wrap: wrap; }

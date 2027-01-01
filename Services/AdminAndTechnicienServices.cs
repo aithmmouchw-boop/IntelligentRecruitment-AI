@@ -21,7 +21,7 @@ public interface ITechnicienService
     Task<bool> DebloquerCompteAsync(string userId, string techEmail, bool acteurEstAdmin);
     Task<(bool Succes, string Message)> EnvoyerLienReinitialisationAsync(string userId, Func<string, string, string?> creerLien, string techEmail);
     Task AjouterCompetenceAsync(string nom);
-    Task SupprimerCompetenceAsync(int id);
+    Task<bool> SupprimerCompetenceAsync(int id, string motif, string acteur);
     Task AjouterLieuAsync(string ville);
     Task<bool> SupprimerLieuAsync(int id);
 }
@@ -202,6 +202,8 @@ public class TechnicienService : ITechnicienService
         return new TechnicienDashboardViewModel
         {
             BaseSqlConnectee = baseOk,
+            EmailSmtpConfigure = _emailService.EstConfigure,
+            EmailsJournalises = await _context.JournauxSysteme.CountAsync(j => j.Source == "EmailService"),
             StockageCvsDisponible = storageOk,
             Journaux = await _context.JournauxSysteme.AsNoTracking().OrderByDescending(j => j.Horodatage).Take(50).ToListAsync(),
             Comptes = comptes,
@@ -277,14 +279,20 @@ public class TechnicienService : ITechnicienService
         }
     }
 
-    public async Task SupprimerCompetenceAsync(int id)
+    public async Task<bool> SupprimerCompetenceAsync(int id, string motif, string acteur)
     {
         var comp = await _context.Competences.FindAsync(id);
-        if (comp != null)
+        if (comp == null) return false;
+
+        _context.Competences.Remove(comp);
+        _context.JournauxSysteme.Add(new JournalSysteme
         {
-            _context.Competences.Remove(comp);
-            await _context.SaveChangesAsync();
-        }
+            Niveau = "Warning",
+            Source = "TechnicienService",
+            Message = $"Compétence supprimée : {comp.Nom}. Motif : {motif.Trim()}. Action par : {acteur}."
+        });
+        await _context.SaveChangesAsync();
+        return true;
     }
 
     public async Task AjouterLieuAsync(string ville)

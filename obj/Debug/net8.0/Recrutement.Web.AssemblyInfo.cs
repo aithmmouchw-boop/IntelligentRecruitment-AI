@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Recrutement.Web")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+fd5a0f2cadc96123094cf286db76625472c9d3d6")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d9e96d683cc27e50613958a16b910c329f8e06e8")]
 [assembly: System.Reflection.AssemblyProductAttribute("Recrutement.Web")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Recrutement.Web")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

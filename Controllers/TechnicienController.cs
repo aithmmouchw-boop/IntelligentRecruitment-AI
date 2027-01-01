@@ -73,6 +73,7 @@ public class TechnicienController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = Roles.Admin)]
     public async Task<IActionResult> AjouterCompetence(string nom)
     {
         if (string.IsNullOrWhiteSpace(nom) || nom.Trim().Length > 100)
@@ -87,9 +88,16 @@ public class TechnicienController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> SupprimerCompetence(int id)
+    public async Task<IActionResult> SupprimerCompetence(int id, string motif)
     {
-        await _technicienService.SupprimerCompetenceAsync(id);
+        if (string.IsNullOrWhiteSpace(motif) || motif.Trim().Length > 500)
+        {
+            TempData["Error"] = "Indiquez le problème constaté (500 caractères maximum) avant la suppression.";
+            return RedirectToAction(nameof(Index), new { section = "references" });
+        }
+
+        var ok = await _technicienService.SupprimerCompetenceAsync(id, motif, User.Identity?.Name ?? "Technicien");
+        TempData[ok ? "Success" : "Error"] = ok ? "Compétence supprimée et motif ajouté aux journaux." : "Compétence introuvable.";
         return RedirectToAction(nameof(Index));
     }
 

@@ -63,6 +63,8 @@ public class CompteSupportViewModel
 public class TechnicienDashboardViewModel
 {
     public bool BaseSqlConnectee { get; set; }
+    public bool EmailSmtpConfigure { get; set; }
+    public int EmailsJournalises { get; set; }
     public bool StockageCvsDisponible { get; set; }
     public List<JournalSysteme> Journaux { get; set; } = new();
     public List<CompteSupportViewModel> Comptes { get; set; } = new();

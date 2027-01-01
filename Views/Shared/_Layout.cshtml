@@ -45,6 +45,10 @@
             {
                 <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-dark" asp-controller="Candidatures" asp-action="TableauDeBordRecruteur"><img src="~/images/logo.svg" alt="Logo Portail" width="32" height="32" /><span>Portail Recrutement</span></a>
             }
+            else if (User.IsInRole(Roles.Technicien))
+            {
+                <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-dark" asp-controller="Technicien" asp-action="Index"><img src="~/images/logo.svg" alt="Logo Portail" width="32" height="32" /><span>Portail Recrutement</span></a>
+            }
             else
             {
                 <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-dark" asp-controller="Offres" asp-action="Index"><img src="~/images/logo.svg" alt="Logo Portail" width="32" height="32" /><span>Portail Recrutement</span></a>
@@ -74,7 +78,7 @@
                 else
                 {
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4 gap-lg-2">
-                    @if (!User.IsInRole(Roles.Candidat) && !User.IsInRole(Roles.Admin) && !User.IsInRole(Roles.Recruteur))
+                    @if (!User.IsInRole(Roles.Candidat) && !User.IsInRole(Roles.Admin) && !User.IsInRole(Roles.Recruteur) && !User.IsInRole(Roles.Technicien))
                     {
                         <li class="nav-item">
                             <a class="nav-link" asp-controller="Offres" asp-action="Index">Offres d'emploi</a>
@@ -92,9 +96,9 @@
                     }
                     @if (User.IsInRole(Roles.Technicien))
                     {
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Technicien" asp-action="Index">Console Technicien</a>
-                        </li>
+                        var techController = ViewContext.RouteData.Values["controller"]?.ToString();
+                        <li class="nav-item"><a class="nav-link @(techController == "Technicien" ? "active" : "")" asp-controller="Technicien" asp-action="Index">Console Technicien</a></li>
+                        <li class="nav-item"><a class="nav-link @(techController == "Offres" ? "active" : "")" asp-controller="Offres" asp-action="Index">Offres (lecture)</a></li>
                     }
                     @if (User.IsInRole(Roles.Admin))
                     {
@@ -122,6 +126,10 @@
                                     @if (User.IsInRole(Roles.Admin))
                                     {
                                         <span class="text-start"><span class="d-block">@User.Identity.Name</span><small class="font-mono-label text-primary">ADMIN</small></span>
+                                    }
+                                    else if (User.IsInRole(Roles.Technicien))
+                                    {
+                                        <span class="text-start"><span class="d-block">@User.Identity.Name</span><small class="font-mono-label text-primary">TECHNICIEN</small></span>
                                     }
                                     else
                                     {

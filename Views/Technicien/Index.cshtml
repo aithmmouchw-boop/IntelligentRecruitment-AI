@@ -3,133 +3,155 @@
     ViewData["Title"] = "Console Technicien";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <div>
-        <p class="font-mono-label text-primary mb-1">CONSOLE TECHNICIEN</p>
-        <h1 class="h3 fw-bold mb-0">Maintenance &amp; Support</h1>
-    </div>
-    <span class="badge rounded-pill text-bg-light border text-primary px-3 py-2">Données candidats masquées (RGPD)</span>
-</div>
+<main class="technician-console-page">
+    <header class="technician-console-heading">
+        <div>
+            <p class="font-mono-label text-primary mb-2">Console Technicien &amp; Support</p>
+            <h1>Maintenance &amp; Exploitation</h1>
+            <p>Supervision technique, journaux, support de comptes et listes de référence (isolation RGPD : aucun accès aux CV, lettres, candidatures ou entretiens).</p>
+        </div>
+        <span class="technician-privacy"><i class="bi bi-shield-check" aria-hidden="true"></i>Données candidats masquées</span>
+    </header>
 
-<div class="row g-4 mb-4">
-    <div class="col-md-4">
-        <div class="portal-card p-4">
-            <div class="small text-secondary">Base MySQL (recrutement_db)</div>
-            <div class="h5 fw-bold @(Model.BaseSqlConnectee ? "text-success" : "text-danger") mb-0">
-                @(Model.BaseSqlConnectee ? "Connectée" : "Hors ligne")
-            </div>
-        </div>
-    </div>
-    <div class="col-md-4">
-        <div class="portal-card p-4">
-            <div class="small text-secondary">Stockage CV (Storage/cvs)</div>
-            <div class="h5 fw-bold @(Model.StockageCvsDisponible ? "text-success" : "text-warning") mb-0">
-                @(Model.StockageCvsDisponible ? "Prêt (hors wwwroot)" : "À initialiser")
-            </div>
-        </div>
-    </div>
-    <div class="col-md-4">
-        <div class="portal-card p-4">
-            <div class="small text-secondary">Journaux récents</div>
-            <div class="h5 fw-bold mb-0">@Model.Journaux.Count entrées</div>
-        </div>
-    </div>
-</div>
+    <nav class="technician-console-tabs" aria-label="Sections de la console">
+        <a class="active" href="#systeme" role="tab" aria-controls="systeme" aria-selected="true"><i class="bi bi-hdd-rack" aria-hidden="true"></i>État du système</a>
+        <a href="#journaux" role="tab" aria-controls="journaux" aria-selected="false"><i class="bi bi-database" aria-hidden="true"></i>Journaux &amp; E-mails</a>
+        <a href="#comptes" role="tab" aria-controls="comptes" aria-selected="false"><i class="bi bi-key" aria-hidden="true"></i>Comptes &amp; Accès</a>
+        <a href="#references" role="tab" aria-controls="references" aria-selected="false"><i class="bi bi-list-check" aria-hidden="true"></i>Listes de référence</a>
+    </nav>
 
-<div class="row g-4 mb-4">
-    <div class="col-lg-6">
-        <div class="portal-card p-4 h-100">
-            <h2 class="h6 fw-bold mb-3">Support comptes (déblocage &amp; réinitialisation)</h2>
-            <div class="list-group list-group-flush">
-                @foreach (var c in Model.Comptes)
-                {
-                    <div class="list-group-item px-0 py-3">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <div>
-                                <div class="fw-semibold small">@c.NomComplet (@c.Role)</div>
-                                <div class="small text-secondary">@c.Email</div>
-                            </div>
-                            @if (c.EstVerrouille)
-                            {
-                                <form asp-action="DebloquerCompte" asp-route-id="@c.Id" method="post" class="m-0">
-                                    @Html.AntiForgeryToken()
-                                    <button type="submit" class="btn btn-warning btn-sm rounded-3">Débloquer</button>
-                                </form>
-                            }
-                        </div>
-                        @if (Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Development")
-                        {
-                            <form asp-action="GenererLienLocal" asp-route-id="@c.Id" method="post" class="m-0 mt-2">
-                                @Html.AntiForgeryToken()
-                                <button type="submit" class="btn btn-outline-secondary btn-sm rounded-3">Réinitialiser le mot de passe (sans e-mail)</button>
-                            </form>
-                        }
-                    </div>
-                }
-            </div>
-        </div>
-    </div>
+    <section id="systeme" class="row g-3 g-xl-4 mb-4 technician-console-section" aria-label="État du système">
+        <div class="col-12 col-lg-4"><article class="technician-console-card h-100">
+            <span class="tech-card-icon tech-card-icon-green"><i class="bi bi-database" aria-hidden="true"></i></span>
+            <h2>Base MySQL (MariaDB)</h2>
+            <p>Connexion Entity Framework Core et intégrité des relations.</p>
+            <div class="tech-card-footer"><span>Statut</span><strong class="@(Model.BaseSqlConnectee ? "text-success" : "text-danger")">@(Model.BaseSqlConnectee ? "Connectée" : "Hors ligne")</strong></div>
+        </article></div>
+        <div class="col-12 col-lg-4"><article class="technician-console-card h-100">
+            <span class="tech-card-icon tech-card-icon-blue"><i class="bi bi-envelope" aria-hidden="true"></i></span>
+            <h2>Service e-mail (SMTP)</h2>
+            <p>@(Model.EmailSmtpConfigure ? "Configuration SMTP détectée pour l’envoi des e-mails." : "Les e-mails sont simulés et journalisés localement; SMTP n’est pas configuré.")</p>
+            <div class="tech-card-footer"><span>E-mails journalisés</span><strong>@Model.EmailsJournalises</strong></div>
+        </article></div>
+        <div class="col-12 col-lg-4"><article class="technician-console-card h-100">
+            <span class="tech-card-icon tech-card-icon-navy"><i class="bi bi-hdd" aria-hidden="true"></i></span>
+            <h2>Stockage CV hors wwwroot</h2>
+            <p>Répertoire isolé avec nom aléatoire et vérification des PDF de 5 Mo maximum.</p>
+            <div class="tech-card-footer"><span>Accès public direct</span><strong class="@(Model.StockageCvsDisponible ? "text-success" : "text-warning")">@(Model.StockageCvsDisponible ? "Bloqué" : "À initialiser")</strong></div>
+        </article></div>
+    </section>
 
-    <div class="col-lg-6">
-        <div class="portal-card p-4 h-100">
-            <h2 class="h6 fw-bold mb-3">Journaux système &amp; erreurs</h2>
-            <div class="overflow-auto" style="max-height: 360px;">
+    <section id="journaux" class="technician-console-panel technician-console-section mb-4" hidden>
+        <header class="tech-panel-heading"><div><p class="font-mono-label text-primary mb-1">SUPERVISION</p><h2>Journaux système &amp; e-mails</h2></div><span class="badge rounded-pill text-bg-light border">@Model.Journaux.Count événements récents</span></header>
+        @if (Model.Journaux.Count == 0)
+        {
+            <div class="tech-empty-state"><i class="bi bi-journal-text" aria-hidden="true"></i><strong>Aucun événement récent</strong><span>Les journaux système apparaîtront ici.</span></div>
+        }
+        else
+        {
+            <div class="tech-log-list">
                 @foreach (var log in Model.Journaux)
                 {
-                    <div class="p-2 rounded-3 bg-light mb-2 small">
-                        <strong class="text-primary">[@log.Niveau] @log.Source</strong> · <span class="text-secondary">@log.Horodatage.ToString("dd/MM HH:mm")</span><br />
-                        @log.Message
-                    </div>
+                    <article class="tech-log-row"><div class="d-flex flex-wrap align-items-center gap-2"><span class="badge @(string.Equals(log.Niveau, "Error", StringComparison.OrdinalIgnoreCase) ? "text-bg-danger" : "text-bg-primary")">@log.Niveau</span><strong>@log.Source</strong><time class="ms-auto text-secondary" datetime="@log.Horodatage.ToString("O")">@log.Horodatage.ToString("dd/MM/yyyy à HH:mm")</time></div><p>@log.Message</p></article>
                 }
             </div>
-        </div>
-    </div>
-</div>
+        }
+    </section>
 
-<div class="row g-4">
-    <div class="col-md-6">
-        <div class="portal-card p-4">
-            <h2 class="h6 fw-bold mb-3">Référentiel Compétences</h2>
-            <form asp-action="AjouterCompetence" method="post" class="d-flex gap-2 mb-3">
-                @Html.AntiForgeryToken()
-                <input type="text" name="nom" maxlength="100" required class="form-control portal-input" placeholder="Nouvelle compétence..." />
-                <button type="submit" class="btn btn-primary portal-btn-primary px-3">Ajouter</button>
-            </form>
-            <ul class="list-group list-group-flush">
-                @foreach (var comp in Model.Competences)
+    <section id="comptes" class="technician-console-panel technician-console-section mb-4" hidden>
+        <header class="tech-panel-heading"><div><p class="font-mono-label text-primary mb-1">ASSISTANCE</p><h2>Comptes &amp; accès</h2><p>Débloquer un compte ou ouvrir directement son formulaire local de réinitialisation.</p></div><span class="badge rounded-pill text-bg-light border">@Model.Comptes.Count comptes</span></header>
+        @if (Model.Comptes.Count == 0)
+        {
+            <div class="tech-empty-state"><i class="bi bi-person-lock" aria-hidden="true"></i><strong>Aucun compte disponible</strong></div>
+        }
+        else
+        {
+            <div class="list-group list-group-flush">
+                @foreach (var compte in Model.Comptes)
                 {
-                    <li class="list-group-item d-flex justify-content-between align-items-center px-0 small">
-                        <span>@comp.Nom</span>
-                        <form asp-action="SupprimerCompetence" asp-route-id="@comp.Id" method="post" class="m-0">
-                            @Html.AntiForgeryToken()
-                            <button type="submit" class="btn btn-link btn-sm text-danger p-0">Supprimer</button>
-                        </form>
-                    </li>
+                    <article class="tech-account-row"><div class="tech-account-details"><span class="tech-account-avatar"><i class="bi bi-person" aria-hidden="true"></i></span><div><h3>@compte.NomComplet</h3><p>@compte.Email</p></div><span class="badge rounded-pill text-bg-light border">@compte.Role</span><span class="badge rounded-pill @(compte.EstVerrouille ? "text-bg-warning" : "text-bg-success")">@(compte.EstVerrouille ? "Verrouillé" : "Actif")</span></div>
+                        <div class="d-flex flex-wrap gap-2">
+                            @if (compte.EstVerrouille)
+                            {
+                                <form asp-action="DebloquerCompte" asp-route-id="@compte.Id" method="post" class="m-0" onsubmit="return confirm('Débloquer ce compte ?');">@Html.AntiForgeryToken()<button type="submit" class="btn btn-outline-primary btn-sm rounded-3"><i class="bi bi-unlock me-1" aria-hidden="true"></i>Débloquer</button></form>
+                            }
+                            @if (Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Development")
+                            {
+                                <form asp-action="GenererLienLocal" asp-route-id="@compte.Id" method="post" class="m-0" onsubmit="return confirm('Ouvrir le formulaire local de réinitialisation pour ce compte ?');">@Html.AntiForgeryToken()<button type="submit" class="btn btn-outline-secondary btn-sm rounded-3"><i class="bi bi-key me-1" aria-hidden="true"></i>Réinitialiser le mot de passe</button></form>
+                            }
+                        </div>
+                    </article>
                 }
-            </ul>
-        </div>
-    </div>
+            </div>
+        }
+    </section>
 
-    <div class="col-md-6">
-        <div class="portal-card p-4">
-            <h2 class="h6 fw-bold mb-3">Référentiel Lieux</h2>
-            <form asp-action="AjouterLieu" method="post" class="d-flex gap-2 mb-3">
-                @Html.AntiForgeryToken()
-                <input type="text" name="ville" maxlength="120" required class="form-control portal-input" placeholder="Nouvelle ville..." />
-                <button type="submit" class="btn btn-primary portal-btn-primary px-3">Ajouter</button>
-            </form>
-            <ul class="list-group list-group-flush">
-                @foreach (var lieu in Model.Lieux)
+    <section id="references" class="technician-console-section" hidden>
+        <header class="tech-panel-heading mb-3"><div><p class="font-mono-label text-primary mb-1">CONFIGURATION</p><h2>Listes de référence</h2></div></header>
+        <div class="row g-3 g-xl-4">
+            <div class="col-12"><article class="technician-console-panel h-100"><header class="tech-panel-heading"><h3>Compétences</h3><span class="badge rounded-pill text-bg-light border">@Model.Competences.Count</span></header>
+                @if (User.IsInRole(Roles.Admin))
                 {
-                    <li class="list-group-item d-flex justify-content-between align-items-center px-0 small">
-                        <span>@lieu.Ville</span>
-                        <form asp-action="SupprimerLieu" asp-route-id="@lieu.Id" method="post" class="m-0">
-                            @Html.AntiForgeryToken()
-                            <button type="submit" class="btn btn-link btn-sm text-danger p-0">Supprimer</button>
-                        </form>
-                    </li>
+                    <form asp-action="AjouterCompetence" method="post" class="d-flex gap-2 mb-3">
+                        @Html.AntiForgeryToken()
+                        <input type="text" name="nom" maxlength="100" required class="form-control portal-input" placeholder="Nouvelle compétence" aria-label="Nouvelle compétence" />
+                        <button type="submit" class="btn btn-primary portal-btn-primary px-3">Ajouter</button>
+                    </form>
                 }
-            </ul>
+                @if (Model.Competences.Count == 0)
+                {
+                    <p class="text-secondary small">Aucune compétence enregistrée.</p>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush">
+                    @foreach (var skill in Model.Competences)
+                    {
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-0 gap-2">
+                            <span>@skill.Nom</span>
+                            <form asp-action="SupprimerCompetence" asp-route-id="@skill.Id" method="post" class="m-0" onsubmit="return demanderMotifCompetence(this);">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="motif" />
+                                <button type="submit" class="btn btn-outline-danger btn-sm">Signaler problème / supprimer</button>
+                            </form>
+                        </li>
+                    }
+                    </ul>
+                }            </article></div>
         </div>
-    </div>
-</div>
+    </section>
+</main>
+
+@section Scripts {
+    <script>
+        (() => {
+            const tabs = [...document.querySelectorAll('.technician-console-tabs [role="tab"]')];
+            const panels = tabs.map(tab => document.querySelector(tab.getAttribute('href'))).filter(Boolean);
+            function activate(tab) {
+                const selectedPanel = document.querySelector(tab.getAttribute('href'));
+                tabs.forEach(item => {
+                    const selected = item === tab;
+                    item.classList.toggle('active', selected);
+                    item.setAttribute('aria-selected', selected ? 'true' : 'false');
+                });
+                panels.forEach(panel => { panel.hidden = panel !== selectedPanel; });
+                history.replaceState(null, '', tab.getAttribute('href'));
+            }
+            tabs.forEach(tab => tab.addEventListener('click', event => {
+                event.preventDefault();
+                activate(tab);
+            }));
+            const initial = tabs.find(tab => tab.getAttribute('href') === location.hash) || tabs[0];
+            if (initial) activate(initial);
+        })();
+        function demanderMotifCompetence(form) {
+            const motif = window.prompt("Décris le problème lié à cette compétence. La suppression la retirera aussi des offres associées.");
+            if (motif === null || !motif.trim() || motif.trim().length > 500) {
+                if (motif !== null) window.alert("Saisis un motif de 1 à 500 caractères.");
+                return false;
+            }
+            form.querySelector("input[name=motif]").value = motif.trim();
+            return confirm("Confirmer la suppression ? Le motif sera conservé dans les journaux système.");
+        }
+    </script>
+}
